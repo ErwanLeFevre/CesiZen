@@ -1,0 +1,121 @@
+{% extends 'admin/base_admin.html.twig' %}
+{% block title %}Tableau de bord{% endblock %}
+{% block page_title %}📊 Tableau de bord{% endblock %}
+
+{% block body %}
+
+{# ── Statistiques ─────────────────────────────────────────── #}
+<div class="stat-grid fade-in-up">
+    <a href="{{ path('app_admin_users') }}" class="stat-card">
+        <div class="num" style="color:#7c3aed;">{{ stats.users }}</div>
+        <div class="lbl">👥 Utilisateurs</div>
+    </a>
+    <a href="{{ path('app_admin_articles') }}" class="stat-card">
+        <div class="num">{{ stats.articles }}</div>
+        <div class="lbl">📰 Articles</div>
+    </a>
+    <a href="{{ path('app_admin_exercises') }}" class="stat-card" style="border-color:var(--yellow-primary);">
+        <div class="num" style="color:var(--yellow-dark);">{{ stats.exercices }}</div>
+        <div class="lbl">🧘 Exercices</div>
+    </a>
+    <a href="{{ path('app_admin_emotions') }}" class="stat-card" style="border-color:#e91e63;">
+        <div class="num" style="color:#e91e63;">{{ stats.emotions }}</div>
+        <div class="lbl">💭 Émotions</div>
+    </a>
+    <a href="{{ path('app_admin_diagnostic') }}" class="stat-card" style="border-color:#2196f3;">
+        <div class="num" style="color:#2196f3;">{{ stats.resultats }}</div>
+        <div class="lbl">🔬 Paliers résultats</div>
+    </a>
+    <div class="stat-card" style="border-color:#4caf50;">
+        <div class="num" style="color:#4caf50;">{{ stats.bilans }}</div>
+        <div class="lbl">📋 Bilans réalisés</div>
+    </div>
+</div>
+
+{# ── Contenu en deux colonnes ─────────────────────────────── #}
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;" class="fade-in-up">
+
+    {# Derniers utilisateurs #}
+    <div>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.75rem;">
+            <h2 style="font-size:1rem;font-weight:900;color:var(--green-dark);">👥 Derniers inscrits</h2>
+            <a href="{{ path('app_admin_users') }}" style="font-size:.8rem;color:var(--green-primary);">Voir tout →</a>
+        </div>
+        <div class="admin-table-wrap">
+            <table class="admin-table">
+                <thead><tr><th>Nom</th><th>Email</th><th>Rôle</th><th>Statut</th></tr></thead>
+                <tbody>
+                {% for user in latestUsers %}
+                <tr>
+                    <td><strong>{{ user.fullName }}</strong></td>
+                    <td style="font-size:.8rem;color:var(--text-muted);">{{ user.email }}</td>
+                    <td>
+                        <span class="badge {% if user.isAdmin %}badge-admin{% else %}badge-info{% endif %}">
+                            {{ user.role.libelle }}
+                        </span>
+                    </td>
+                    <td>
+                        <span class="badge {% if user.isEstActif %}badge-success{% else %}badge-danger{% endif %}">
+                            {{ user.isEstActif ? 'Actif' : 'Inactif' }}
+                        </span>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="4" style="text-align:center;color:var(--text-muted);padding:1.5rem;">Aucun utilisateur.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    {# Derniers articles #}
+    <div>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.75rem;">
+            <h2 style="font-size:1rem;font-weight:900;color:var(--green-dark);">📰 Derniers articles</h2>
+            <a href="{{ path('app_admin_articles') }}" style="font-size:.8rem;color:var(--green-primary);">Voir tout →</a>
+        </div>
+        <div class="admin-table-wrap">
+            <table class="admin-table">
+                <thead><tr><th>Titre</th><th>Catégorie</th><th>Statut</th></tr></thead>
+                <tbody>
+                {% for article in latestArticles %}
+                <tr>
+                    <td>
+                        <a href="{{ path('app_admin_article_edit', {id: article.id}) }}"
+                           style="font-weight:600;color:var(--green-primary);">
+                            {{ article.titre|slice(0,40) }}{% if article.titre|length > 40 %}…{% endif %}
+                        </a>
+                    </td>
+                    <td style="font-size:.8rem;">{{ article.category ? article.category.libelle : '–' }}</td>
+                    <td>
+                        <span class="badge {% if article.isPublished %}badge-success{% else %}badge-warning{% endif %}">
+                            {{ article.isPublished ? 'Publié' : 'Brouillon' }}
+                        </span>
+                        {% if article.isFeatured %}
+                            <span class="badge badge-warning">⭐ Une</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="3" style="text-align:center;color:var(--text-muted);padding:1.5rem;">Aucun article.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+{# ── Raccourcis actions rapides ────────────────────────────── #}
+<div style="margin-top:1.5rem;" class="fade-in-up">
+    <h2 style="font-size:1rem;font-weight:900;color:var(--green-dark);margin-bottom:.75rem;">⚡ Actions rapides</h2>
+    <div style="display:flex;gap:.75rem;flex-wrap:wrap;">
+        <a href="{{ path('app_admin_article_new') }}"   class="btn btn-primary">+ Nouvel article</a>
+        <a href="{{ path('app_admin_exercise_new') }}"  class="btn btn-primary">+ Nouvel exercice</a>
+        <a href="{{ path('app_admin_emotion_new') }}"   class="btn btn-yellow">+ Nouvelle émotion</a>
+        <a href="{{ path('app_admin_user_new') }}"      class="btn btn-outline">+ Nouvel utilisateur</a>
+        <a href="{{ path('app_admin_resultat_new') }}"  class="btn btn-outline">+ Nouveau palier</a>
+    </div>
+</div>
+
+{% endblock %}

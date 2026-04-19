@@ -1,0 +1,46 @@
+{% extends 'base.html.twig' %}
+{% block title %}Exercices – Admin CESIZen{% endblock %}
+
+{% block body %}
+<div class="container" style="padding-top:1.5rem;">
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;margin-bottom:1.5rem;">
+        <div>
+            <a href="{{ path('app_admin_dashboard') }}" style="font-size:.8rem;color:var(--text-muted);">← Dashboard</a>
+            <h1 style="font-size:1.4rem;font-weight:900;color:var(--green-dark);margin-top:.25rem;">🧘 Gestion des exercices</h1>
+        </div>
+        <a href="{{ path('app_admin_exercise_new') }}" class="btn btn-primary">+ Nouvel exercice</a>
+    </div>
+
+    <div style="background:white;border-radius:var(--radius-lg);box-shadow:var(--shadow-sm);overflow:hidden;" class="fade-in-up">
+        <table style="width:100%;border-collapse:collapse;">
+            <thead>
+                <tr style="background:var(--green-mint);">
+                    <th style="text-align:left;padding:.7rem 1.25rem;font-size:.8rem;color:var(--text-muted);font-weight:700;text-transform:uppercase;">Titre</th>
+                    <th style="text-align:center;padding:.7rem .75rem;font-size:.8rem;color:var(--text-muted);font-weight:700;text-transform:uppercase;">Type</th>
+                    <th style="text-align:center;padding:.7rem .75rem;font-size:.8rem;color:var(--text-muted);font-weight:700;text-transform:uppercase;">Durée</th>
+                    <th style="text-align:center;padding:.7rem .75rem;font-size:.8rem;color:var(--text-muted);font-weight:700;text-transform:uppercase;">Publié</th>
+                    <th style="text-align:right;padding:.7rem 1.25rem;font-size:.8rem;color:var(--text-muted);font-weight:700;text-transform:uppercase;">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for exercise in exercises %}
+            <tr style="border-top:1px solid var(--border-color);">
+                <td style="padding:.75rem 1.25rem;font-weight:600;font-size:.875rem;">{{ exercise.title|slice(0,50) }}</td>
+                <td style="text-align:center;padding:.75rem;"><span class="exercise-type-badge">{{ exercise.typeLabel }}</span></td>
+                <td style="text-align:center;padding:.75rem;font-size:.875rem;">{{ exercise.durationMinutes }} min</td>
+                <td style="text-align:center;padding:.75rem;">{{ exercise.isPublished ? '✅' : '⏸' }}</td>
+                <td style="text-align:right;padding:.75rem 1.25rem;white-space:nowrap;">
+                    <a href="{{ path('app_exercise_show', {slug: exercise.slug}) }}"
+                       style="font-size:.8rem;color:var(--text-muted);font-weight:700;margin-right:.75rem;">👁 Voir</a>
+                    <a href="{{ path('app_admin_exercise_edit', {id: exercise.id}) }}"
+                       style="font-size:.8rem;color:var(--green-primary);font-weight:700;">✏️ Modifier</a>
+                </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="5" style="padding:2rem;text-align:center;color:var(--text-muted);">Aucun exercice.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

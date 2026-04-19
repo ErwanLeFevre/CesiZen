@@ -1,0 +1,77 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Connexion – CESIZen{% endblock %}
+
+{% block body %}
+<div class="login-page">
+    <div class="login-card fade-in-up">
+
+        {# Logo CESIZen #}
+        <div class="login-logo">
+            <svg width="70" height="70" viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg" style="margin:0 auto .75rem;">
+                <circle cx="30" cy="12" r="7" stroke="#4a9b52" stroke-width="2.5" fill="none"/>
+                <path d="M14 28 Q30 14 46 28" stroke="#4a9b52" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                <path d="M10 40 Q30 24 50 40" stroke="#e8b800" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                <path d="M16 52 Q30 40 44 52" stroke="#4a9b52" stroke-width="2" fill="none" stroke-linecap="round"/>
+            </svg>
+            <span class="logo-cesi">CESI</span>
+            <span class="logo-zen">ZEN</span>
+            <span class="logo-sub">L'application de votre santé mentale</span>
+        </div>
+
+        {# Erreur de connexion #}
+        {% if error %}
+            <div class="flash flash-error" style="margin-bottom:1.25rem;text-align:left;">
+                ⚠️ {{ error.messageKey|trans(error.messageData, 'security') }}
+            </div>
+        {% endif %}
+
+        {# Formulaire de connexion #}
+        <form method="post">
+            <div class="form-group">
+                <label class="form-label" for="inputEmail">Votre Email 📧 :</label>
+                <div class="login-icon-input">
+                    <span class="input-icon">📧</span>
+                    <input type="email"
+                           id="inputEmail"
+                           name="_username"
+                           value="{{ last_username }}"
+                           class="form-control"
+                           placeholder="votre@email.fr"
+                           autocomplete="email"
+                           required
+                           autofocus>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="inputPassword">Votre MDP 🔒 :</label>
+                <div class="login-icon-input">
+                    <span class="input-icon">🔒</span>
+                    <input type="password"
+                           id="inputPassword"
+                           name="_password"
+                           class="form-control"
+                           placeholder="Votre mot de passe"
+                           autocomplete="current-password"
+                           required>
+                </div>
+            </div>
+
+            <div style="display:flex;align-items:center;gap:.5rem;margin-bottom:1.25rem;justify-content:flex-start;">
+                <input type="checkbox" id="rememberMe" name="_remember_me" style="accent-color:var(--green-primary);">
+                <label for="rememberMe" style="font-size:.875rem;color:var(--text-muted);cursor:pointer;">Se souvenir de moi</label>
+            </div>
+
+            <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+
+            <button type="submit" class="btn btn-primary btn-full btn-lg">SE CONNECTER</button>
+        </form>
+
+        <div class="login-links">
+            <a href="#">Mot de Passe Oublié ?</a>
+            <a href="{{ path('app_register') }}">Créer un Compte</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

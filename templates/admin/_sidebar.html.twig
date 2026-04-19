@@ -1,0 +1,49 @@
+{# templates/admin/_sidebar.html.twig #}
+<aside class="admin-sidebar">
+    <div class="admin-sidebar-logo">
+        <span style="color:var(--green-primary);font-weight:900;font-size:1.2rem;">CESI</span><span style="color:var(--yellow-primary);font-weight:900;font-size:1.2rem;">ZEN</span>
+        <span style="display:block;font-size:.65rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px;">Administration</span>
+    </div>
+
+    <nav class="admin-nav">
+        <div class="admin-nav-section">Tableau de bord</div>
+        <a href="{{ path('app_admin_dashboard') }}"
+           class="admin-nav-link {% if app.request.attributes.get('_route') == 'app_admin_dashboard' %}active{% endif %}">
+            <span class="admin-nav-icon">📊</span> Vue d'ensemble
+        </a>
+
+        <div class="admin-nav-section">Contenu</div>
+        <a href="{{ path('app_admin_articles') }}"
+           class="admin-nav-link {% if 'article' in app.request.attributes.get('_route') %}active{% endif %}">
+            <span class="admin-nav-icon">📰</span> Articles
+        </a>
+        <a href="{{ path('app_admin_exercises') }}"
+           class="admin-nav-link {% if 'exercise' in app.request.attributes.get('_route') %}active{% endif %}">
+            <span class="admin-nav-icon">🧘</span> Activités de détente
+        </a>
+
+        <div class="admin-nav-section">Santé mentale</div>
+        <a href="{{ path('app_admin_emotions') }}"
+           class="admin-nav-link {% if 'emotion' in app.request.attributes.get('_route') %}active{% endif %}">
+            <span class="admin-nav-icon">💭</span> Tracker d'émotions
+        </a>
+        <a href="{{ path('app_admin_diagnostic') }}"
+           class="admin-nav-link {% if 'diagnostic' in app.request.attributes.get('_route') or 'resultat' in app.request.attributes.get('_route') or 'evenement' in app.request.attributes.get('_route') %}active{% endif %}">
+            <span class="admin-nav-icon">🔬</span> Diagnostic & Points
+        </a>
+
+        <div class="admin-nav-section">Utilisateurs</div>
+        <a href="{{ path('app_admin_users') }}"
+           class="admin-nav-link {% if 'user' in app.request.attributes.get('_route') %}active{% endif %}">
+            <span class="admin-nav-icon">👥</span> Comptes utilisateurs
+        </a>
+
+        <div class="admin-nav-section" style="margin-top:auto;"></div>
+        <a href="{{ path('app_home') }}" class="admin-nav-link">
+            <span class="admin-nav-icon">🌐</span> Voir le site
+        </a>
+        <a href="{{ path('app_logout') }}" class="admin-nav-link" style="color:#e53935;">
+            <span class="admin-nav-icon">🚪</span> Déconnexion
+        </a>
+    </nav>
+</aside>

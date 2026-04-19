@@ -1,0 +1,77 @@
+{% extends 'admin/base_admin.html.twig' %}
+{% block title %}Utilisateurs{% endblock %}
+{% block page_title %}👥 Comptes utilisateurs{% endblock %}
+
+{% block body %}
+<div class="page-header">
+    <h1>👥 Gestion des utilisateurs</h1>
+    <a href="{{ path('app_admin_user_new') }}" class="btn btn-primary">+ Nouvel utilisateur</a>
+</div>
+
+<div class="admin-table-wrap fade-in-up">
+    <table class="admin-table">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Nom complet</th>
+                <th>Email</th>
+                <th>Rôle</th>
+                <th>Inscrit le</th>
+                <th>Statut</th>
+                <th style="text-align:right;">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for user in users %}
+        <tr>
+            <td style="color:var(--text-muted);font-size:.8rem;">{{ user.id }}</td>
+            <td><strong>{{ user.fullName }}</strong></td>
+            <td style="font-size:.85rem;">{{ user.email }}</td>
+            <td>
+                <span class="badge {% if user.isAdmin %}badge-admin{% else %}badge-info{% endif %}">
+                    {{ user.role.libelle }}
+                </span>
+            </td>
+            <td style="font-size:.8rem;color:var(--text-muted);">
+                {{ user.createdAt ? user.createdAt|date('d/m/Y') : '–' }}
+            </td>
+            <td>
+                <span class="badge {% if user.isEstActif %}badge-success{% else %}badge-danger{% endif %}">
+                    {{ user.isEstActif ? '✅ Actif' : '⛔ Inactif' }}
+                </span>
+            </td>
+            <td style="text-align:right;white-space:nowrap;">
+                <a href="{{ path('app_admin_user_edit', {id: user.id}) }}"
+                   style="font-size:.8rem;color:var(--green-primary);font-weight:700;margin-right:.75rem;">
+                    ✏️ Modifier
+                </a>
+                <form method="post" action="{{ path('app_admin_user_toggle', {id: user.id}) }}"
+                      style="display:inline;">
+                    <button type="submit"
+                            style="background:none;border:none;cursor:pointer;font-size:.8rem;font-weight:700;color:{{ user.isEstActif ? '#e07b00' : '#4a9b52' }};">
+                        {{ user.isEstActif ? '⏸ Désactiver' : '▶ Activer' }}
+                    </button>
+                </form>
+                {% if user != app.user %}
+                <form method="post" action="{{ path('app_admin_user_delete', {id: user.id}) }}"
+                      style="display:inline;"
+                      onsubmit="return confirm('Supprimer définitivement cet utilisateur ?');">
+                    <button type="submit"
+                            style="background:none;border:none;cursor:pointer;font-size:.8rem;font-weight:700;color:#e53935;margin-left:.5rem;">
+                        🗑
+                    </button>
+                </form>
+                {% endif %}
+            </td>
+        </tr>
+        {% else %}
+        <tr>
+            <td colspan="7" style="text-align:center;padding:2.5rem;color:var(--text-muted);">
+                Aucun utilisateur trouvé.
+            </td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

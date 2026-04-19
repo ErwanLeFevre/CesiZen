@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}CESIZen – L'application de votre santé mentale{% endblock %}</title>
+    <meta name="description" content="{% block meta_description %}CESIZen vous accompagne pour une meilleure santé mentale avec des articles, des exercices et un suivi personnalisé.{% endblock %}">
+    <link rel="stylesheet" href="{{ asset('css/app.css') }}">
+    {% block stylesheets %}{% endblock %}
+</head>
+<body>
+
+{# ── NAVBAR ─────────────────────────────────────────────────── #}
+{% if not (app.request.attributes.get('_route') in ['app_login', 'app_register']) %}
+<header>
+    <nav class="navbar">
+        <div class="navbar-inner">
+            <a href="{{ path('app_home') }}" class="navbar-brand">
+                <svg width="38" height="38" viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="30" cy="14" r="6" stroke="#4a9b52" stroke-width="3" fill="none"/>
+                    <path d="M16 30 Q30 18 44 30" stroke="#4a9b52" stroke-width="3" fill="none" stroke-linecap="round"/>
+                    <path d="M12 42 Q30 28 48 42" stroke="#e8b800" stroke-width="3" fill="none" stroke-linecap="round"/>
+                    <path d="M18 52 Q30 40 42 52" stroke="#4a9b52" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                </svg>
+                <div class="navbar-logo-text">
+                    <span class="logo-cesi">CESI</span>
+                    <span class="logo-zen">ZEN</span>
+                    <span class="logo-sub">L'app de votre santé mentale</span>
+                </div>
+            </a>
+
+            <ul class="navbar-nav">
+                {% if app.user %}
+                    <li><a href="{{ path('app_home') }}" class="nav-link {% if app.request.attributes.get('_route') == 'app_home' %}active{% endif %}">
+                        <svg width="20" height="20" fill="currentColor" viewBox="0 0 20 20"><path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"/></svg>
+                        Accueil
+                    </a></li>
+                    <li><a href="{{ path('app_bilan') }}" class="nav-link {% if 'bilan' in app.request.attributes.get('_route') %}active{% endif %}">
+                        <svg width="20" height="20" fill="currentColor" viewBox="0 0 20 20"><path d="M2 11a1 1 0 011-1h2a1 1 0 011 1v5a1 1 0 01-1 1H3a1 1 0 01-1-1v-5zm6-4a1 1 0 011-1h2a1 1 0 011 1v9a1 1 0 01-1 1H9a1 1 0 01-1-1V7zm6-3a1 1 0 011-1h2a1 1 0 011 1v12a1 1 0 01-1 1h-2a1 1 0 01-1-1V4z"/></svg>
+                        Bilan
+                    </a></li>
+                    <li><a href="{{ path('app_exercises') }}" class="nav-link {% if 'exercise' in app.request.attributes.get('_route') %}active{% endif %}">
+                        <svg width="20" height="20" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M3.172 5.172a4 4 0 015.656 0L10 6.343l1.172-1.171a4 4 0 115.656 5.656L10 17.657l-6.828-6.829a4 4 0 010-5.656z" clip-rule="evenodd"/></svg>
+                        Exercices
+                    </a></li>
+                    <li><a href="{{ path('app_articles') }}" class="nav-link {% if 'article' in app.request.attributes.get('_route') %}active{% endif %}">
+                        <svg width="20" height="20" fill="currentColor" viewBox="0 0 20 20"><path d="M2 5a2 2 0 012-2h8a2 2 0 012 2v10a2 2 0 002 2H4a2 2 0 01-2-2V5zm3 1h6v4H5V6zm6 6H5v2h6v-2z"/><path d="M15 7h1a2 2 0 012 2v5.5a1.5 1.5 0 01-3 0V7z"/></svg>
+                        Articles
+                    </a></li>
+                    {% if is_granted('ROLE_ADMIN') %}
+                    <li><a href="{{ path('app_admin_dashboard') }}" class="nav-link">
+                        <svg width="20" height="20" fill="currentColor" viewBox="0 0 20 20"><path d="M5 4a1 1 0 00-2 0v7.268a2 2 0 000 3.464V16a1 1 0 102 0v-1.268a2 2 0 000-3.464V4zM11 4a1 1 0 10-2 0v1.268a2 2 0 000 3.464V16a1 1 0 102 0V8.732a2 2 0 000-3.464V4zM16 3a1 1 0 011 1v7.268a2 2 0 010 3.464V16a1 1 0 11-2 0v-1.268a2 2 0 010-3.464V4a1 1 0 011-1z"/></svg>
+                        Admin
+                    </a></li>
+                    {% endif %}
+                    <li><a href="{{ path('app_logout') }}" class="nav-link">
+                        <svg width="20" height="20" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M3 3a1 1 0 00-1 1v12a1 1 0 102 0V4a1 1 0 00-1-1zm10.293 9.293a1 1 0 001.414 1.414l3-3a1 1 0 000-1.414l-3-3a1 1 0 10-1.414 1.414L14.586 9H7a1 1 0 100 2h7.586l-1.293 1.293z" clip-rule="evenodd"/></svg>
+                        Déconnexion
+                    </a></li>
+                {% else %}
+                    <li><a href="{{ path('app_login') }}" class="nav-link">
+                        <svg width="20" height="20" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-6-3a2 2 0 11-4 0 2 2 0 014 0zm-2 4a5 5 0 00-4.546 2.916A5.986 5.986 0 0010 16a5.986 5.986 0 004.546-2.084A5 5 0 0010 11z" clip-rule="evenodd"/></svg>
+                        Connexion
+                    </a></li>
+                    <li><a href="{{ path('app_register') }}" class="btn btn-primary" style="font-size:.8rem;padding:.45rem 1rem;">Créer un compte</a></li>
+                {% endif %}
+            </ul>
+        </div>
+    </nav>
+
+    {# Bottom icon nav (yellow bar like mockup) #}
+    {% if app.user %}
+    <div class="bottom-nav">
+        <div class="bottom-nav-inner">
+            <a href="{{ path('app_home') }}" class="nav-icon-btn {% if app.request.attributes.get('_route') == 'app_home' %}active{% endif %}">
+                <svg width="22" height="22" fill="currentColor" viewBox="0 0 20 20"><path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"/></svg>
+                Accueil
+            </a>
+            <a href="{{ path('app_bilan') }}" class="nav-icon-btn {% if 'bilan' in app.request.attributes.get('_route') %}active{% endif %}">
+                <svg width="22" height="22" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-6-3a2 2 0 11-4 0 2 2 0 014 0zm-2 4a5 5 0 00-4.546 2.916A5.986 5.986 0 0010 16a5.986 5.986 0 004.546-2.084A5 5 0 0010 11z" clip-rule="evenodd"/></svg>
+                Profil
+            </a>
+            <a href="{{ path('app_bilan') }}" class="nav-icon-btn {% if 'bilan' in app.request.attributes.get('_route') %}active{% endif %}">
+                <svg width="22" height="22" fill="currentColor" viewBox="0 0 20 20"><path d="M2 11a1 1 0 011-1h2a1 1 0 011 1v5a1 1 0 01-1 1H3a1 1 0 01-1-1v-5zm6-4a1 1 0 011-1h2a1 1 0 011 1v9a1 1 0 01-1 1H9a1 1 0 01-1-1V7zm6-3a1 1 0 011-1h2a1 1 0 011 1v12a1 1 0 01-1 1h-2a1 1 0 01-1-1V4z"/></svg>
+                Bilan
+            </a>
+            <a href="{{ path('app_exercises') }}" class="nav-icon-btn {% if 'exercise' in app.request.attributes.get('_route') %}active{% endif %}">
+                <svg width="22" height="22" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M3.172 5.172a4 4 0 015.656 0L10 6.343l1.172-1.171a4 4 0 115.656 5.656L10 17.657l-6.828-6.829a4 4 0 010-5.656z" clip-rule="evenodd"/></svg>
+                Exercices
+            </a>
+            <a href="{{ path('app_articles') }}" class="nav-icon-btn {% if 'article' in app.request.attributes.get('_route') %}active{% endif %}">
+                <svg width="22" height="22" fill="currentColor" viewBox="0 0 20 20"><path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z"/><path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z"/></svg>
+                Articles
+            </a>
+        </div>
+    </div>
+    {% endif %}
+</header>
+{% endif %}
+
+{# ── FLASH MESSAGES ────────────────────────────────────────── #}
+{% for message in app.flashes('success') %}
+    <div class="flash-container"><div class="flash flash-success">✅ {{ message }}</div></div>
+{% endfor %}
+{% for message in app.flashes('error') %}
+    <div class="flash-container"><div class="flash flash-error">⚠️ {{ message }}</div></div>
+{% endfor %}
+{% for message in app.flashes('info') %}
+    <div class="flash-container"><div class="flash flash-info">ℹ️ {{ message }}</div></div>
+{% endfor %}
+
+{# ── MAIN CONTENT ──────────────────────────────────────────── #}
+<main>
+    {% block body %}{% endblock %}
+</main>
+
+{# ── FOOTER ────────────────────────────────────────────────── #}
+{% if not (app.request.attributes.get('_route') in ['app_login', 'app_register']) %}
+<footer>
+    <div class="footer-logo">CESI<span style="color:var(--yellow-primary)">ZEN</span></div>
+    <p>L'application de votre santé mentale</p>
+    <p style="margin-top:.5rem;">
+        <a href="#">Modalités</a> &nbsp;·&nbsp;
+        <a href="#">Confidentialité</a> &nbsp;·&nbsp;
+        <a href="#">Contact</a>
+    </p>
+    <p style="margin-top:.75rem; font-size:.75rem; opacity:.6;">© {{ "now"|date("Y") }} CESIZen – Tous droits réservés</p>
+</footer>
+{% endif %}
+
+{% block javascripts %}{% endblock %}
+</body>
+</html>

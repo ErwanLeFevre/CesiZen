@@ -1,0 +1,175 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ exercise.title }} – CESIZen{% endblock %}
+
+{% block stylesheets %}
+<style>
+.exercise-timer {
+    background:linear-gradient(135deg,var(--green-primary),var(--green-dark));
+    color:white; border-radius:var(--radius-lg); padding:1.5rem;
+    text-align:center; margin-bottom:1.5rem;
+}
+.timer-display { font-size:3.5rem; font-weight:900; font-variant-numeric:tabular-nums; letter-spacing:2px; }
+.timer-label   { font-size:.9rem; opacity:.8; margin-top:.25rem; }
+.timer-btns    { display:flex; gap:.75rem; justify-content:center; margin-top:1.25rem; }
+.timer-btn {
+    padding:.6rem 1.4rem; border-radius:var(--radius-sm); border:2px solid white;
+    background:transparent; color:white; font-weight:700; cursor:pointer;
+    transition:all .2s;
+}
+.timer-btn:hover, .timer-btn.active { background:white; color:var(--green-dark); }
+
+.step-list { display:flex; flex-direction:column; gap:.75rem; }
+.step-item {
+    display:flex; gap:1rem; align-items:flex-start;
+    background:white; border-radius:var(--radius-md);
+    padding:1rem; box-shadow:var(--shadow-sm);
+    border-left:4px solid var(--green-light);
+    transition:border-color .3s;
+}
+.step-item.current { border-left-color:var(--green-primary); background:var(--green-mint); }
+.step-number {
+    min-width:32px; height:32px; border-radius:50%;
+    background:var(--green-light); color:var(--green-dark);
+    display:flex; align-items:center; justify-content:center;
+    font-weight:900; font-size:.85rem;
+}
+.step-item.current .step-number { background:var(--green-primary); color:white; }
+</style>
+{% endblock %}
+
+{% block body %}
+<div class="container" style="max-width:700px; padding-top:1.5rem;">
+
+    {# Header #}
+    <div style="margin-bottom:1.25rem;" class="fade-in-up">
+        <nav style="font-size:.8rem;color:var(--text-muted);margin-bottom:.75rem;">
+            <a href="{{ path('app_exercises') }}">Exercices</a> › {{ exercise.title }}
+        </nav>
+        <h1 style="font-size:1.5rem;font-weight:900;color:var(--green-dark);">{{ exercise.title }}</h1>
+        <div style="display:flex;gap:.6rem;flex-wrap:wrap;margin-top:.5rem;">
+            <span class="exercise-type-badge">{{ exercise.typeLabel }}</span>
+            <span class="difficulty-badge {{ exercise.difficulty }}">{{ exercise.difficulty|capitalize }}</span>
+            <span style="font-size:.8rem;color:var(--text-muted);padding:.2rem .5rem;">⏱ {{ exercise.durationMinutes }} min</span>
+        </div>
+    </div>
+
+    {% if exercise.imageUrl %}
+    <img src="{{ exercise.imageUrl }}" alt="{{ exercise.title }}"
+         style="width:100%;height:220px;object-fit:cover;border-radius:var(--radius-lg);margin-bottom:1.5rem;" class="fade-in-up">
+    {% endif %}
+
+    {# Description #}
+    <div style="background:var(--green-mint);border-radius:var(--radius-md);padding:1.25rem;margin-bottom:1.5rem;border-left:4px solid var(--green-primary);" class="fade-in-up">
+        <p style="font-weight:600;color:var(--text-dark);line-height:1.7;">{{ exercise.description }}</p>
+    </div>
+
+    {# Timer #}
+    <div class="exercise-timer fade-in-up">
+        <div style="font-size:.9rem;opacity:.85;margin-bottom:.5rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;">
+            ⏱ Minuteur
+        </div>
+        <div class="timer-display" id="timerDisplay">{{ '%02d'|format(exercise.durationMinutes) }}:00</div>
+        <div class="timer-label" id="timerLabel">Appuyez sur Démarrer pour commencer</div>
+        <div class="timer-btns">
+            <button class="timer-btn" id="timerStart" onclick="startTimer()">▶ Démarrer</button>
+            <button class="timer-btn" id="timerPause" onclick="pauseTimer()" style="display:none;">⏸ Pause</button>
+            <button class="timer-btn" onclick="resetTimer()">↺ Réinitialiser</button>
+        </div>
+    </div>
+
+    {# Instructions #}
+    <div class="section fade-in-up">
+        <h2 class="section-title">📋 Instructions</h2>
+        <div class="step-list" id="stepList">
+            {% set steps = exercise.instructions|split('\n') %}
+            {% set stepNum = 0 %}
+            {% for step in steps %}
+                {% if step|trim %}
+                    {% set stepNum = stepNum + 1 %}
+                    <div class="step-item {% if stepNum == 1 %}current{% endif %}" id="step-{{ stepNum }}">
+                        <div class="step-number">{{ stepNum }}</div>
+                        <div style="flex:1;line-height:1.6;">{{ step|trim }}</div>
+                    </div>
+                {% endif %}
+            {% endfor %}
+        </div>
+    </div>
+
+    <div style="display:flex;gap:1rem;flex-wrap:wrap;margin-top:2rem;" class="fade-in-up">
+        <a href="{{ path('app_exercises') }}" class="btn btn-outline" style="flex:1;text-align:center;">← Tous les exercices</a>
+        {% if app.user %}
+        <a href="{{ path('app_bilan') }}" class="btn btn-primary" style="flex:1;text-align:center;">📊 Mon bilan</a>
+        {% endif %}
+    </div>
+
+</div>
+
+{% block javascripts %}
+<script>
+const totalSeconds = {{ exercise.durationMinutes }} * 60;
+let remaining = totalSeconds;
+let interval  = null;
+let stepIndex = 1;
+
+const steps = document.querySelectorAll('.step-item');
+const display = document.getElementById('timerDisplay');
+const label   = document.getElementById('timerLabel');
+const btnStart = document.getElementById('timerStart');
+const btnPause = document.getElementById('timerPause');
+
+function formatTime(s) {
+    const m = Math.floor(s / 60);
+    const sec = s % 60;
+    return String(m).padStart(2,'0') + ':' + String(sec).padStart(2,'0');
+}
+
+function startTimer() {
+    btnStart.style.display = 'none';
+    btnPause.style.display = '';
+    label.textContent = 'En cours…';
+    interval = setInterval(() => {
+        remaining--;
+        display.textContent = formatTime(remaining);
+        // Advance step roughly every (total/steps) seconds
+        const stepDur = Math.floor(totalSeconds / steps.length);
+        const elapsed = totalSeconds - remaining;
+        const newStep = Math.min(Math.floor(elapsed / stepDur) + 1, steps.length);
+        if (newStep !== stepIndex) {
+            stepIndex = newStep;
+            steps.forEach((s,i) => s.classList.toggle('current', i === stepIndex - 1));
+            document.getElementById('step-'+stepIndex)?.scrollIntoView({behavior:'smooth',block:'nearest'});
+        }
+        if (remaining <= 0) {
+            clearInterval(interval);
+            display.textContent = '00:00';
+            label.textContent = '✅ Exercice terminé ! Bravo !';
+            btnPause.style.display = 'none';
+            btnStart.style.display = '';
+            btnStart.textContent = '▶ Recommencer';
+        }
+    }, 1000);
+}
+
+function pauseTimer() {
+    clearInterval(interval);
+    btnPause.style.display = 'none';
+    btnStart.style.display = '';
+    btnStart.textContent = '▶ Reprendre';
+    label.textContent = 'En pause';
+}
+
+function resetTimer() {
+    clearInterval(interval);
+    remaining = totalSeconds;
+    display.textContent = formatTime(remaining);
+    label.textContent = 'Appuyez sur Démarrer pour commencer';
+    btnStart.style.display = '';
+    btnStart.textContent = '▶ Démarrer';
+    btnPause.style.display = 'none';
+    stepIndex = 1;
+    steps.forEach((s,i) => s.classList.toggle('current', i === 0));
+}
+</script>
+{% endblock %}
+{% endblock %}

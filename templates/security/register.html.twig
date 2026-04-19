@@ -1,0 +1,70 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Créer un compte – CESIZen{% endblock %}
+
+{% block body %}
+<div class="login-page">
+    <div class="login-card fade-in-up" style="max-width:480px;">
+
+        <div class="login-logo">
+            <svg width="60" height="60" viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg" style="margin:0 auto .75rem;">
+                <circle cx="30" cy="12" r="7" stroke="#4a9b52" stroke-width="2.5" fill="none"/>
+                <path d="M14 28 Q30 14 46 28" stroke="#4a9b52" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                <path d="M10 40 Q30 24 50 40" stroke="#e8b800" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                <path d="M16 52 Q30 40 44 52" stroke="#4a9b52" stroke-width="2" fill="none" stroke-linecap="round"/>
+            </svg>
+            <span class="logo-cesi">CESI</span><span class="logo-zen">ZEN</span>
+            <span class="logo-sub">Créer votre compte santé mentale</span>
+        </div>
+
+        {{ form_start(registrationForm, {'attr': {'novalidate': 'novalidate'}}) }}
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:.75rem;">
+                <div class="form-group">
+                    {{ form_label(registrationForm.prenom) }}
+                    {{ form_widget(registrationForm.prenom, {'attr': {'class': 'form-control'}}) }}
+                    {{ form_errors(registrationForm.prenom) }}
+                </div>
+                <div class="form-group">
+                    {{ form_label(registrationForm.nom) }}
+                    {{ form_widget(registrationForm.nom, {'attr': {'class': 'form-control'}}) }}
+                    {{ form_errors(registrationForm.nom) }}
+                </div>
+            </div>
+
+            <div class="form-group">
+                {{ form_label(registrationForm.email) }}
+                <div class="login-icon-input">
+                    <span class="input-icon">📧</span>
+                    {{ form_widget(registrationForm.email, {'attr': {'class': 'form-control', 'placeholder': 'email@exemple.com'}}) }}
+                </div>
+                {{ form_errors(registrationForm.email) }}
+            </div>
+
+            <div class="form-group">
+                {{ form_label(registrationForm.plainPassword.first) }}
+                <div class="login-icon-input">
+                    <span class="input-icon">🔒</span>
+                    {{ form_widget(registrationForm.plainPassword.first, {'attr': {'class': 'form-control', 'placeholder': 'Minimum 8 caractères'}}) }}
+                </div>
+                {{ form_errors(registrationForm.plainPassword.first) }}
+            </div>
+
+            <div class="form-group">
+                {{ form_label(registrationForm.plainPassword.second) }}
+                <div class="login-icon-input">
+                    <span class="input-icon">🔒</span>
+                    {{ form_widget(registrationForm.plainPassword.second, {'attr': {'class': 'form-control', 'placeholder': 'Répétez votre mot de passe'}}) }}
+                </div>
+                {{ form_errors(registrationForm.plainPassword.second) }}
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-full btn-lg" style="margin-top:.5rem;">CRÉER MON COMPTE</button>
+        {{ form_end(registrationForm) }}
+
+        <div class="login-links">
+            <a href="{{ path('app_login') }}">Déjà un compte ? Se connecter</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

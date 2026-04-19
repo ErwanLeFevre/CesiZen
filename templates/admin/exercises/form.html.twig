@@ -1,0 +1,68 @@
+{% extends 'base.html.twig' %}
+{% block title %}{{ isNew ? 'Nouvel exercice' : 'Modifier ' ~ exercise.title }} – Admin{% endblock %}
+
+{% block body %}
+<div style="max-width:720px;margin:0 auto;padding-top:1.5rem;">
+    <div style="margin-bottom:1.25rem;">
+        <a href="{{ path('app_admin_exercises') }}" style="font-size:.8rem;color:var(--text-muted);">← Tous les exercices</a>
+        <h1 style="font-size:1.4rem;font-weight:900;color:var(--green-dark);margin-top:.25rem;">
+            {{ isNew ? '➕ Nouvel exercice' : '✏️ Modifier l\'exercice' }}
+        </h1>
+    </div>
+
+    {{ form_start(form, {'attr': {'novalidate': 'novalidate'}}) }}
+
+    <div style="background:white;border-radius:var(--radius-lg);box-shadow:var(--shadow-sm);padding:1.5rem;margin-bottom:1.25rem;" class="fade-in-up">
+        <h3 style="font-weight:800;color:var(--green-dark);font-size:1rem;margin-bottom:1.25rem;padding-bottom:.6rem;border-bottom:2px solid var(--border-color);">📝 Informations</h3>
+        <div class="form-group">
+            {{ form_label(form.title) }}
+            {{ form_widget(form.title, {'attr': {'class': 'form-control', 'placeholder': 'Nom de l\'exercice'}}) }}
+            {{ form_errors(form.title) }}
+        </div>
+        <div class="form-group">
+            {{ form_label(form.description) }}
+            {{ form_widget(form.description, {'attr': {'class': 'form-control', 'rows': 3, 'placeholder': 'Brève description affichée dans les listes'}}) }}
+            {{ form_errors(form.description) }}
+        </div>
+        <div class="form-group">
+            {{ form_label(form.instructions) }}
+            {{ form_widget(form.instructions, {'attr': {'class': 'form-control', 'rows': 8, 'placeholder': "Étape 1 : …\nÉtape 2 : …\nÉtape 3 : …"}}) }}
+            <small style="color:var(--text-muted);font-size:.78rem;">Une étape par ligne. Chaque ligne = une étape numérotée.</small>
+            {{ form_errors(form.instructions) }}
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem;">
+            <div class="form-group">
+                {{ form_label(form.type) }}
+                {{ form_widget(form.type, {'attr': {'class': 'form-control'}}) }}
+                {{ form_errors(form.type) }}
+            </div>
+            <div class="form-group">
+                {{ form_label(form.durationMinutes) }}
+                {{ form_widget(form.durationMinutes, {'attr': {'class': 'form-control', 'min': 1}}) }}
+                {{ form_errors(form.durationMinutes) }}
+            </div>
+            <div class="form-group">
+                {{ form_label(form.difficulty) }}
+                {{ form_widget(form.difficulty, {'attr': {'class': 'form-control'}}) }}
+                {{ form_errors(form.difficulty) }}
+            </div>
+        </div>
+        <div class="form-group">
+            {{ form_label(form.imageUrl) }}
+            {{ form_widget(form.imageUrl, {'attr': {'class': 'form-control', 'placeholder': 'https://…/image.jpg'}}) }}
+            {{ form_errors(form.imageUrl) }}
+        </div>
+        <label style="display:flex;align-items:center;gap:.5rem;cursor:pointer;font-weight:600;">
+            {{ form_widget(form.isPublished) }}
+            <span>Publier cet exercice</span>
+        </label>
+    </div>
+
+    <div style="display:flex;gap:.75rem;margin-bottom:2rem;" class="fade-in-up">
+        <button type="submit" class="btn btn-primary btn-lg">{{ isNew ? '✅ Créer' : '💾 Enregistrer' }}</button>
+        <a href="{{ path('app_admin_exercises') }}" class="btn btn-outline">Annuler</a>
+    </div>
+
+    {{ form_end(form) }}
+</div>
+{% endblock %}

@@ -1,0 +1,91 @@
+{% extends 'base.html.twig' %}
+{% block title %}{{ isNew ? 'Nouvel article' : 'Modifier ' ~ article.title }} – Admin{% endblock %}
+
+{% block stylesheets %}
+<style>
+.admin-form-wrap { max-width:780px; margin:0 auto; padding-top:1.5rem; }
+.form-section { background:white; border-radius:var(--radius-lg); box-shadow:var(--shadow-sm); padding:1.5rem; margin-bottom:1.25rem; }
+.form-section h3 { font-weight:800; color:var(--green-dark); font-size:1rem; margin-bottom:1.25rem; padding-bottom:.6rem; border-bottom:2px solid var(--border-color); }
+.form-row { display:grid; grid-template-columns:1fr 1fr; gap:1rem; }
+@media(max-width:560px) { .form-row { grid-template-columns:1fr; } }
+.form-check-group { display:flex; gap:1.5rem; flex-wrap:wrap; margin-top:.25rem; }
+.form-check-item { display:flex; align-items:center; gap:.5rem; cursor:pointer; }
+.form-check-item input { accent-color:var(--green-primary); width:18px; height:18px; cursor:pointer; }
+</style>
+{% endblock %}
+
+{% block body %}
+<div class="admin-form-wrap">
+    <div style="margin-bottom:1.25rem;">
+        <a href="{{ path('app_admin_articles') }}" style="font-size:.8rem;color:var(--text-muted);">← Tous les articles</a>
+        <h1 style="font-size:1.4rem;font-weight:900;color:var(--green-dark);margin-top:.25rem;">
+            {{ isNew ? '➕ Nouvel article' : '✏️ Modifier l\'article' }}
+        </h1>
+    </div>
+
+    {{ form_start(form, {'attr': {'novalidate': 'novalidate'}}) }}
+
+    <div class="form-section fade-in-up">
+        <h3>📝 Informations principales</h3>
+        <div class="form-group">
+            {{ form_label(form.title) }}
+            {{ form_widget(form.title, {'attr': {'class': 'form-control', 'placeholder': 'Titre de l\'article'}}) }}
+            {{ form_errors(form.title) }}
+        </div>
+        <div class="form-group">
+            {{ form_label(form.excerpt) }}
+            {{ form_widget(form.excerpt, {'attr': {'class': 'form-control', 'placeholder': 'Résumé court affiché dans les listes (2–3 phrases)'}}) }}
+            {{ form_errors(form.excerpt) }}
+        </div>
+        <div class="form-group">
+            {{ form_label(form.content) }}
+            {{ form_widget(form.content, {'attr': {'class': 'form-control', 'placeholder': 'Contenu complet de l\'article…', 'rows': 14}}) }}
+            {{ form_errors(form.content) }}
+        </div>
+    </div>
+
+    <div class="form-section fade-in-up">
+        <h3>🖼️ Média & Catégorie</h3>
+        <div class="form-row">
+            <div class="form-group">
+                {{ form_label(form.imageUrl) }}
+                {{ form_widget(form.imageUrl, {'attr': {'class': 'form-control', 'placeholder': 'https://…/image.jpg'}}) }}
+                {{ form_errors(form.imageUrl) }}
+            </div>
+            <div class="form-group">
+                {{ form_label(form.category) }}
+                {{ form_widget(form.category, {'attr': {'class': 'form-control'}}) }}
+                {{ form_errors(form.category) }}
+            </div>
+        </div>
+        <div class="form-group">
+            {{ form_label(form.readingTimeMinutes) }}
+            {{ form_widget(form.readingTimeMinutes, {'attr': {'class': 'form-control', 'min': 1, 'max': 60, 'style': 'max-width:120px;'}}) }}
+            {{ form_errors(form.readingTimeMinutes) }}
+        </div>
+    </div>
+
+    <div class="form-section fade-in-up">
+        <h3>⚙️ Visibilité</h3>
+        <div class="form-check-group">
+            <label class="form-check-item">
+                {{ form_widget(form.isPublished) }}
+                <span style="font-weight:600;">Publier l'article</span>
+            </label>
+            <label class="form-check-item">
+                {{ form_widget(form.isFeatured) }}
+                <span style="font-weight:600;">⭐ Mettre à la une</span>
+            </label>
+        </div>
+        {{ form_errors(form.isPublished) }}
+        {{ form_errors(form.isFeatured) }}
+    </div>
+
+    <div style="display:flex;gap:.75rem;margin-bottom:2rem;" class="fade-in-up">
+        <button type="submit" class="btn btn-primary btn-lg">{{ isNew ? '✅ Créer l\'article' : '💾 Enregistrer les modifications' }}</button>
+        <a href="{{ path('app_admin_articles') }}" class="btn btn-outline">Annuler</a>
+    </div>
+
+    {{ form_end(form) }}
+</div>
+{% endblock %}

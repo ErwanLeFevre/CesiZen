@@ -1,0 +1,65 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Exercices – CESIZen{% endblock %}
+
+{% block body %}
+<div class="container" style="padding-top:1.5rem;">
+
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;margin-bottom:1.5rem;">
+        <h1 style="font-size:1.6rem;font-weight:900;color:var(--green-dark);">🧘 Exercices Bien-être</h1>
+        <div style="display:flex;gap:.5rem;flex-wrap:wrap;">
+            <a href="{{ path('app_exercises') }}"
+               class="btn {% if not currentType %}btn-primary{% else %}btn-outline{% endif %}"
+               style="font-size:.8rem;padding:.4rem .9rem;">Tous</a>
+            {% for typeKey, typeLabel in types %}
+            <a href="{{ path('app_exercises', {type: typeKey}) }}"
+               class="btn {% if currentType == typeKey %}btn-primary{% else %}btn-outline{% endif %}"
+               style="font-size:.8rem;padding:.4rem .9rem;">
+               {{ typeLabel }}
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+
+    {% if exercises|length > 0 %}
+    <div class="card-grid fade-in-up">
+        {% for exercise in exercises %}
+        <a href="{{ path('app_exercise_show', {slug: exercise.slug}) }}" style="text-decoration:none;">
+            <div class="card">
+                {% if exercise.imageUrl %}
+                    <img src="{{ exercise.imageUrl }}" alt="{{ exercise.title }}" class="card-img">
+                {% else %}
+                    <div class="card-img-placeholder">
+                        {% if exercise.type == 'breathing' %}🫁
+                        {% elseif exercise.type == 'meditation' %}🧘
+                        {% elseif exercise.type == 'yoga' %}🌿
+                        {% elseif exercise.type == 'relaxation' %}😌
+                        {% else %}❤️{% endif %}
+                    </div>
+                {% endif %}
+                <div class="card-body">
+                    <div style="display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:.5rem;">
+                        <span class="exercise-type-badge">{{ exercise.typeLabel }}</span>
+                        <span class="difficulty-badge {{ exercise.difficulty }}">{{ exercise.difficulty|capitalize }}</span>
+                    </div>
+                    <div class="card-title">{{ exercise.title }}</div>
+                    <div class="card-excerpt">{{ exercise.description|slice(0,90) }}…</div>
+                </div>
+                <div class="card-footer">
+                    <span>⏱ {{ exercise.durationMinutes }} min</span>
+                    <span style="color:var(--green-primary);font-weight:700;">Commencer →</span>
+                </div>
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div style="text-align:center;padding:4rem;color:var(--text-muted);">
+        <div style="font-size:3rem;margin-bottom:1rem;">🌱</div>
+        <p>Aucun exercice disponible pour cette catégorie.</p>
+        <a href="{{ path('app_exercises') }}" class="btn btn-outline" style="margin-top:1rem;">Voir tous les exercices</a>
+    </div>
+    {% endif %}
+
+</div>
+{% endblock %}

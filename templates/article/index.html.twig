@@ -1,0 +1,59 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Articles – CESIZen{% endblock %}
+
+{% block body %}
+<div class="container" style="padding-top:1.5rem;">
+
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;margin-bottom:1.5rem;">
+        <h1 style="font-size:1.6rem;font-weight:900;color:var(--green-dark);">📚 Articles Santé Mentale</h1>
+        <div style="display:flex;gap:.5rem;flex-wrap:wrap;">
+            <a href="{{ path('app_articles') }}"
+               class="btn {% if not currentCategory %}btn-primary{% else %}btn-outline{% endif %}"
+               style="font-size:.8rem;padding:.4rem .9rem;">Tous</a>
+            {% for cat in categories %}
+            <a href="{{ path('app_articles', {categorie: cat.id}) }}"
+               class="btn {% if currentCategory and currentCategory.id == cat.id %}btn-primary{% else %}btn-outline{% endif %}"
+               style="font-size:.8rem;padding:.4rem .9rem;">
+               {{ cat.libelle }}
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+
+    {% if articles|length > 0 %}
+    <div class="card-grid fade-in-up">
+        {% for article in articles %}
+        <a href="{{ path('app_article_show', {slug: article.slug}) }}" style="text-decoration:none;">
+            <div class="card">
+                {% if article.imageUrl %}
+                    <img src="{{ article.imageUrl }}" alt="{{ article.titre }}" class="card-img">
+                {% else %}
+                    <div class="card-img-placeholder">📰</div>
+                {% endif %}
+                <div class="card-body">
+                    {% if article.category %}
+                        <div class="card-category">{{ article.category.libelle }}</div>
+                    {% endif %}
+                    <div class="card-title">{{ article.titre }}</div>
+                    <div class="card-excerpt">{{ article.description|slice(0,110) }}…</div>
+                </div>
+                <div class="card-footer">
+                    <span>🕐 {{ article.duree }} min</span>
+                    {% if article.datePublication %}
+                        <span>{{ article.datePublication|date('d/m/Y') }}</span>
+                    {% endif %}
+                </div>
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div style="text-align:center;padding:4rem;color:var(--text-muted);">
+        <div style="font-size:3rem;margin-bottom:1rem;">📭</div>
+        <p>Aucun article disponible pour le moment.</p>
+    </div>
+    {% endif %}
+
+</div>
+{% endblock %}

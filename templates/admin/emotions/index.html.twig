@@ -1,0 +1,72 @@
+{% extends 'admin/base_admin.html.twig' %}
+{% block title %}Tracker d'émotions{% endblock %}
+{% block page_title %}💭 Tracker d'émotions{% endblock %}
+
+{% block body %}
+<div class="page-header">
+    <h1>💭 Gestion des émotions</h1>
+    <a href="{{ path('app_admin_emotion_new') }}" class="btn btn-primary">+ Nouvelle émotion</a>
+</div>
+
+<div class="admin-table-wrap fade-in-up">
+    <table class="admin-table">
+        <thead>
+            <tr>
+                <th>Emoji</th>
+                <th>Libellé</th>
+                <th>Couleur</th>
+                <th>Points stress</th>
+                <th>Statut</th>
+                <th style="text-align:right;">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for emotion in emotions %}
+        <tr>
+            <td style="font-size:1.5rem;text-align:center;">{{ emotion.emoji ?? '💭' }}</td>
+            <td><strong>{{ emotion.libelle }}</strong></td>
+            <td>
+                <div style="display:flex;align-items:center;gap:.5rem;">
+                    <div style="width:20px;height:20px;border-radius:50%;background:{{ emotion.couleur }};border:1px solid var(--border-color);"></div>
+                    <span style="font-size:.8rem;color:var(--text-muted);">{{ emotion.couleur }}</span>
+                </div>
+            </td>
+            <td>
+                <span class="badge {% if emotion.pointsStress > 10 %}badge-danger{% elseif emotion.pointsStress > 5 %}badge-warning{% else %}badge-success{% endif %}">
+                    +{{ emotion.pointsStress }} pts
+                </span>
+            </td>
+            <td>
+                <span class="badge {% if emotion.isActive %}badge-success{% else %}badge-danger{% endif %}">
+                    {{ emotion.isActive ? '✅ Active' : '⛔ Inactive' }}
+                </span>
+            </td>
+            <td style="text-align:right;white-space:nowrap;">
+                <a href="{{ path('app_admin_emotion_edit', {id: emotion.id}) }}"
+                   style="font-size:.8rem;color:var(--green-primary);font-weight:700;margin-right:.75rem;">
+                    ✏️ Modifier
+                </a>
+                <form method="post" action="{{ path('app_admin_emotion_toggle', {id: emotion.id}) }}"
+                      style="display:inline;">
+                    <button type="submit" style="background:none;border:none;cursor:pointer;font-size:.8rem;font-weight:700;color:#e07b00;">
+                        {{ emotion.isActive ? '⏸ Désactiver' : '▶ Activer' }}
+                    </button>
+                </form>
+                <form method="post" action="{{ path('app_admin_emotion_delete', {id: emotion.id}) }}"
+                      style="display:inline;"
+                      onsubmit="return confirm('Supprimer cette émotion ?');">
+                    <button type="submit" style="background:none;border:none;cursor:pointer;font-size:.8rem;font-weight:700;color:#e53935;margin-left:.5rem;">🗑</button>
+                </form>
+            </td>
+        </tr>
+        {% else %}
+        <tr>
+            <td colspan="6" style="text-align:center;padding:2.5rem;color:var(--text-muted);">
+                Aucune émotion définie. <a href="{{ path('app_admin_emotion_new') }}">Créer la première →</a>
+            </td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

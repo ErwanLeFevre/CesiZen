@@ -1,0 +1,227 @@
+{% extends 'admin/base_admin.html.twig' %}
+{% block title %}Diagnostic & Points{% endblock %}
+{% block page_title %}🔬 Diagnostic & Configuration des points{% endblock %}
+
+{% block body %}
+
+{# ── Paliers de résultats ─────────────────────────────────── #}
+<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;margin-bottom:.75rem;">
+    <h2 style="font-size:1.1rem;font-weight:900;color:var(--green-dark);">📊 Paliers de résultats (niveaux de stress)</h2>
+    <a href="{{ path('app_admin_resultat_new') }}" class="btn btn-primary">+ Nouveau palier</a>
+</div>
+
+<div class="admin-table-wrap fade-in-up" style="margin-bottom:2rem;">
+    <table class="admin-table">
+        <thead>
+            <tr>
+                <th>Niveau</th>
+                <th>Libellé</th>
+                <th>Plage de score</th>
+                <th>Couleur</th>
+                <th>Aperçu conseil</th>
+                <th style="text-align:right;">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for r in resultats %}
+        <tr>
+            <td><span class="badge" style="background:{{ r.couleur }}20;color:{{ r.couleur }};border:1px solid {{ r.couleur }};">{{ r.stresseLevel }}</span></td>
+            <td><strong>{{ r.stresseLibelle }}</strong></td>
+            <td>
+                <span style="font-weight:700;color:var(--green-primary);">{{ r.scoreMin }}</span>
+                <span style="color:var(--text-muted);">–</span>
+                <span style="font-weight:700;color:var(--green-primary);">{{ r.scoreMax }}</span>
+            </td>
+            <td>
+                <div style="display:flex;align-items:center;gap:.5rem;">
+                    <div style="width:24px;height:24px;border-radius:50%;background:{{ r.couleur }};"></div>
+                    <span style="font-size:.75rem;color:var(--text-muted);">{{ r.couleur }}</span>
+                </div>
+            </td>
+            <td style="font-size:.8rem;color:var(--text-muted);max-width:250px;">
+                {{ r.commentaire|slice(0,80) }}…
+            </td>
+            <td style="text-align:right;white-space:nowrap;">
+                <a href="{{ path('app_admin_resultat_edit', {id: r.id}) }}"
+                   style="font-size:.8rem;color:var(--green-primary);font-weight:700;margin-right:.75rem;">
+                    ✏️ Modifier
+                </a>
+                <form method="post" action="{{ path('app_admin_resultat_delete', {id: r.id}) }}"
+                      style="display:inline;"
+                      onsubmit="return confirm('Supprimer ce palier ? Les bilans associés perdront leur résultat.');">
+                    <button type="submit" style="background:none;border:none;cursor:pointer;font-size:.8rem;font-weight:700;color:#e53935;">🗑</button>
+                </form>
+            </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" style="text-align:center;padding:2rem;color:var(--text-muted);">Aucun palier défini.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{# ── Événements stressants de référence ───────────────────── #}
+<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;margin-bottom:.75rem;">
+    <h2 style="font-size:1.1rem;font-weight:900;color:var(--green-dark);">⚡ Événements stressants de référence</h2>
+    <button class="btn btn-yellow" onclick="document.getElementById('addEventForm').style.display='block'">+ Ajouter un événement</button>
+</div>
+
+<div style="background:var(--yellow-light);border-radius:var(--radius-sm);padding:.75rem 1rem;margin-bottom:1rem;font-size:.85rem;color:var(--yellow-dark);">
+    ⚠️ Ces événements sont utilisés dans le questionnaire bilan. Toute modification sera immédiatement prise en compte pour les nouveaux bilans.
+</div>
+
+<div class="admin-table-wrap fade-in-up">
+    <table class="admin-table" id="eventsTable">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Libellé</th>
+                <th>Description</th>
+                <th>Points stress</th>
+                <th style="text-align:right;">Actions</th>
+            </tr>
+        </thead>
+        <tbody id="eventsBody">
+        {% for id, e in evenements %}
+        <tr data-id="{{ id }}">
+            <td style="color:var(--text-muted);font-size:.8rem;">{{ id }}</td>
+            <td><strong class="ev-libelle">{{ e.libelle }}</strong></td>
+            <td style="font-size:.8rem;color:var(--text-muted);" class="ev-desc">{{ e.description ?? '–' }}</td>
+            <td>
+                <span class="badge badge-danger ev-points">+{{ e.points }} pts</span>
+            </td>
+            <td style="text-align:right;white-space:nowrap;">
+                <button onclick="editEvent({{ id }}, '{{ e.libelle|e('js') }}', '{{ (e.description ?? '')|e('js') }}', {{ e.points }})"
+                        style="background:none;border:none;cursor:pointer;font-size:.8rem;font-weight:700;color:var(--green-primary);margin-right:.5rem;">
+                    ✏️ Modifier
+                </button>
+                <button onclick="deleteEvent({{ id }})"
+                        style="background:none;border:none;cursor:pointer;font-size:.8rem;font-weight:700;color:#e53935;">
+                    🗑 Supprimer
+                </button>
+            </td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{# ── Formulaire ajout/édition événement ───────────────────── #}
+<div id="addEventForm" style="display:none;background:white;border-radius:var(--radius-lg);padding:1.5rem;box-shadow:var(--shadow-md);margin-top:1rem;" class="fade-in-up">
+    <h3 style="font-weight:900;color:var(--green-dark);margin-bottom:1rem;" id="eventFormTitle">➕ Ajouter un événement</h3>
+    <input type="hidden" id="editingId" value="">
+    <div style="display:grid;grid-template-columns:2fr 1fr;gap:1rem;margin-bottom:1rem;">
+        <div class="form-group">
+            <label class="form-label">Libellé *</label>
+            <input type="text" id="evLibelle" class="form-control" placeholder="ex: Perte d'emploi">
+        </div>
+        <div class="form-group">
+            <label class="form-label">Points de stress *</label>
+            <input type="number" id="evPoints" class="form-control" min="0" max="100" value="10">
+        </div>
+    </div>
+    <div class="form-group" style="margin-bottom:1rem;">
+        <label class="form-label">Description (optionnel)</label>
+        <input type="text" id="evDesc" class="form-control" placeholder="Description courte">
+    </div>
+    <div style="display:flex;gap:.75rem;">
+        <button class="btn btn-primary" onclick="saveEvent()">💾 Sauvegarder</button>
+        <button class="btn btn-outline" onclick="document.getElementById('addEventForm').style.display='none'">Annuler</button>
+    </div>
+</div>
+
+{% block javascripts %}
+<script>
+let events = {{ evenements|json_encode|raw }};
+
+function saveAllEvents() {
+    fetch('{{ path("app_admin_evenements_save") }}', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ evenements: events })
+    })
+    .then(r => r.json())
+    .then(d => {
+        if (d.success) showToast('✅ ' + d.message);
+        else showToast('⚠️ Erreur de sauvegarde', 'error');
+    });
+}
+
+function showToast(msg, type = 'success') {
+    const div = document.createElement('div');
+    div.style.cssText = `position:fixed;top:1rem;right:1rem;z-index:9999;padding:.75rem 1.25rem;
+        border-radius:8px;font-weight:700;font-size:.9rem;
+        background:${type === 'success' ? '#d4edda' : '#f8d7da'};
+        color:${type === 'success' ? '#155724' : '#721c24'};
+        box-shadow:0 4px 20px rgba(0,0,0,.2);`;
+    div.textContent = msg;
+    document.body.appendChild(div);
+    setTimeout(() => div.remove(), 3000);
+}
+
+function editEvent(id, libelle, desc, points) {
+    document.getElementById('editingId').value = id;
+    document.getElementById('evLibelle').value = libelle;
+    document.getElementById('evDesc').value = desc;
+    document.getElementById('evPoints').value = points;
+    document.getElementById('eventFormTitle').textContent = '✏️ Modifier l\'événement';
+    document.getElementById('addEventForm').style.display = 'block';
+    document.getElementById('addEventForm').scrollIntoView({ behavior: 'smooth' });
+}
+
+function saveEvent() {
+    const libelle = document.getElementById('evLibelle').value.trim();
+    const points  = parseInt(document.getElementById('evPoints').value);
+    const desc    = document.getElementById('evDesc').value.trim();
+    const editId  = document.getElementById('editingId').value;
+
+    if (!libelle || isNaN(points)) { alert('Libellé et points requis.'); return; }
+
+    if (editId) {
+        events[editId] = { libelle, points, description: desc };
+        // Update row
+        const row = document.querySelector(`tr[data-id="${editId}"]`);
+        if (row) {
+            row.querySelector('.ev-libelle').textContent = libelle;
+            row.querySelector('.ev-desc').textContent = desc || '–';
+            row.querySelector('.ev-points').textContent = `+${points} pts`;
+        }
+    } else {
+        // New event
+        const newId = Math.max(0, ...Object.keys(events).map(Number)) + 1;
+        events[newId] = { libelle, points, description: desc };
+        const tbody = document.getElementById('eventsBody');
+        tbody.insertAdjacentHTML('beforeend', `
+            <tr data-id="${newId}">
+                <td style="color:var(--text-muted);font-size:.8rem;">${newId}</td>
+                <td><strong class="ev-libelle">${libelle}</strong></td>
+                <td style="font-size:.8rem;color:var(--text-muted);" class="ev-desc">${desc || '–'}</td>
+                <td><span class="badge badge-danger ev-points">+${points} pts</span></td>
+                <td style="text-align:right;white-space:nowrap;">
+                    <button onclick="editEvent(${newId},'${libelle}','${desc}',${points})"
+                            style="background:none;border:none;cursor:pointer;font-size:.8rem;font-weight:700;color:var(--green-primary);margin-right:.5rem;">✏️ Modifier</button>
+                    <button onclick="deleteEvent(${newId})"
+                            style="background:none;border:none;cursor:pointer;font-size:.8rem;font-weight:700;color:#e53935;">🗑 Supprimer</button>
+                </td>
+            </tr>`);
+    }
+
+    document.getElementById('addEventForm').style.display = 'none';
+    document.getElementById('editingId').value = '';
+    document.getElementById('evLibelle').value = '';
+    document.getElementById('evDesc').value = '';
+    document.getElementById('evPoints').value = '10';
+    document.getElementById('eventFormTitle').textContent = '➕ Ajouter un événement';
+
+    saveAllEvents();
+}
+
+function deleteEvent(id) {
+    if (!confirm('Supprimer cet événement ?')) return;
+    delete events[id];
+    document.querySelector(`tr[data-id="${id}"]`)?.remove();
+    saveAllEvents();
+}
+</script>
+{% endblock %}
+{% endblock %}

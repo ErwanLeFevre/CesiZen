@@ -1,0 +1,51 @@
+{% extends 'base.html.twig' %}
+{% block title %}Articles – Admin CESIZen{% endblock %}
+
+{% block body %}
+<div class="container" style="padding-top:1.5rem;">
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;margin-bottom:1.5rem;">
+        <div>
+            <a href="{{ path('app_admin_dashboard') }}" style="font-size:.8rem;color:var(--text-muted);">← Dashboard</a>
+            <h1 style="font-size:1.4rem;font-weight:900;color:var(--green-dark);margin-top:.25rem;">📰 Gestion des articles</h1>
+        </div>
+        <a href="{{ path('app_admin_article_new') }}" class="btn btn-primary">+ Nouvel article</a>
+    </div>
+
+    <div style="background:white;border-radius:var(--radius-lg);box-shadow:var(--shadow-sm);overflow:hidden;" class="fade-in-up">
+        <table style="width:100%;border-collapse:collapse;">
+            <thead>
+                <tr style="background:var(--green-mint);">
+                    <th style="text-align:left;padding:.7rem 1.25rem;font-size:.8rem;color:var(--text-muted);font-weight:700;text-transform:uppercase;">Titre</th>
+                    <th style="text-align:center;padding:.7rem .75rem;font-size:.8rem;color:var(--text-muted);font-weight:700;text-transform:uppercase;">Catégorie</th>
+                    <th style="text-align:center;padding:.7rem .75rem;font-size:.8rem;color:var(--text-muted);font-weight:700;text-transform:uppercase;">Publié</th>
+                    <th style="text-align:center;padding:.7rem .75rem;font-size:.8rem;color:var(--text-muted);font-weight:700;text-transform:uppercase;">Une</th>
+                    <th style="text-align:right;padding:.7rem 1.25rem;font-size:.8rem;color:var(--text-muted);font-weight:700;text-transform:uppercase;">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for article in articles %}
+            <tr style="border-top:1px solid var(--border-color);transition:background .15s;">
+                <td style="padding:.75rem 1.25rem;font-weight:600;font-size:.875rem;">{{ article.title|slice(0,55) }}{% if article.title|length > 55 %}…{% endif %}</td>
+                <td style="text-align:center;padding:.75rem;font-size:.8rem;">{{ article.category ? article.category.name : '–' }}</td>
+                <td style="text-align:center;padding:.75rem;">{{ article.isPublished ? '✅' : '⏸' }}</td>
+                <td style="text-align:center;padding:.75rem;">{{ article.isFeatured ? '⭐' : '–' }}</td>
+                <td style="text-align:right;padding:.75rem 1.25rem;white-space:nowrap;">
+                    <a href="{{ path('app_article_show', {slug: article.slug}) }}"
+                       style="font-size:.8rem;color:var(--text-muted);font-weight:700;margin-right:.75rem;">👁 Voir</a>
+                    <a href="{{ path('app_admin_article_edit', {id: article.id}) }}"
+                       style="font-size:.8rem;color:var(--green-primary);font-weight:700;margin-right:.75rem;">✏️ Modifier</a>
+                    <form method="post" action="{{ path('app_admin_article_delete', {id: article.id}) }}"
+                          style="display:inline;"
+                          onsubmit="return confirm('Supprimer cet article ?');">
+                        <button type="submit" style="background:none;border:none;cursor:pointer;font-size:.8rem;color:#e53935;font-weight:700;">🗑 Suppr.</button>
+                    </form>
+                </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="5" style="padding:2rem;text-align:center;color:var(--text-muted);">Aucun article.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

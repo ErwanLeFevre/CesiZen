@@ -6,6 +6,7 @@ use App\Repository\ResultatRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Validator\Constraints as Assert;
 
 // ============================================================
 //  RESULTAT – Résultats pré-enregistrés selon plage de score
@@ -20,9 +21,12 @@ class Resultat
     private ?int $id = null;
 
     #[ORM\Column(type: 'integer')]
+    #[Assert\Range(min: 0, max: 100)]
     private int $scoreMin = 0;
 
     #[ORM\Column(type: 'integer')]
+    #[Assert\Range(min: 0, max: 100)]
+    #[Assert\GreaterThanOrEqual(propertyPath: 'scoreMin', message: 'Le score maximum doit être supérieur ou égal au score minimum.')]
     private int $scoreMax = 100;
 
     #[ORM\Column(length: 50)]

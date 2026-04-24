@@ -1,0 +1,57 @@
+{
+    "1": {
+        "libelle": "Décès d'un proche",
+        "points": 20,
+        "description": "Perte d'un membre de la famille ou ami proche"
+    },
+    "2": {
+        "libelle": "Divorce ou séparation",
+        "points": 16,
+        "description": "Rupture d'une relation de longue durée"
+    },
+    "3": {
+        "libelle": "Difficultés financières graves",
+        "points": 15,
+        "description": "Dettes importantes, risque de faillite"
+    },
+    "4": {
+        "libelle": "Maladie ou blessure sérieuse",
+        "points": 14,
+        "description": "Problème de santé personnel important"
+    },
+    "5": {
+        "libelle": "Perte d'emploi",
+        "points": 13,
+        "description": "Licenciement ou fin de mission"
+    },
+    "6": {
+        "libelle": "Conflits familiaux fréquents",
+        "points": 10,
+        "description": "Tensions régulières avec la famille"
+    },
+    "7": {
+        "libelle": "Changement de poste ou emploi",
+        "points": 10,
+        "description": "Nouvelle responsabilité ou nouveau travail"
+    },
+    "8": {
+        "libelle": "Pression intense au travail",
+        "points": 12,
+        "description": "Surcharge de travail chronique"
+    },
+    "9": {
+        "libelle": "Déménagement",
+        "points": 8,
+        "description": "Changement de lieu de vie"
+    },
+    "10": {
+        "libelle": "Troubles du sommeil réguliers",
+        "points": 10,
+        "description": "Moins de 6h de sommeil par nuit"
+    },
+    "11": {
+        "libelle": "Anxiété quotidienne",
+        "points": 12,
+        "description": "Sentiment d'inquiétude permanent"
+    }
+}

@@ -73,7 +73,7 @@ class __TwigTemplate_e64549470b4c52f70ee4b91cfef198e2 extends Template
         $__internal_6f47bbe9983af81f1e7450e9a3e3768f = $this->extensions["Symfony\\Bridge\\Twig\\Extension\\ProfilerExtension"];
         $__internal_6f47bbe9983af81f1e7450e9a3e3768f->enter($__internal_6f47bbe9983af81f1e7450e9a3e3768f_prof = new \Twig\Profiler\Profile($this->getTemplateName(), "block", "title"));
 
-        yield (((($tmp = (isset($context["isNew"]) || array_key_exists("isNew", $context) ? $context["isNew"] : (function () { throw new RuntimeError('Variable "isNew" does not exist.', 2, $this->source); })())) && $tmp instanceof Markup ? (string) $tmp : $tmp)) ? ("Nouvel exercice") : ($this->env->getRuntime('Twig\Runtime\EscaperRuntime')->escape(("Modifier " . CoreExtension::getAttribute($this->env, $this->source, (isset($context["exercise"]) || array_key_exists("exercise", $context) ? $context["exercise"] : (function () { throw new RuntimeError('Variable "exercise" does not exist.', 2, $this->source); })()), "title", [], "any", false, false, false, 2)), "html", null, true)));
+        yield (((($tmp = (isset($context["isNew"]) || array_key_exists("isNew", $context) ? $context["isNew"] : (function () { throw new RuntimeError('Variable "isNew" does not exist.', 2, $this->source); })())) && $tmp instanceof Markup ? (string) $tmp : $tmp)) ? ("Nouvel exercice") : ($this->env->getRuntime('Twig\Runtime\EscaperRuntime')->escape(("Modifier " . CoreExtension::getAttribute($this->env, $this->source, (isset($context["exercise"]) || array_key_exists("exercise", $context) ? $context["exercise"] : (function () { throw new RuntimeError('Variable "exercise" does not exist.', 2, $this->source); })()), "titre", [], "any", false, false, false, 2)), "html", null, true)));
         yield " – Admin";
         
         $__internal_6f47bbe9983af81f1e7450e9a3e3768f->leave($__internal_6f47bbe9983af81f1e7450e9a3e3768f_prof);
@@ -122,15 +122,15 @@ class __TwigTemplate_e64549470b4c52f70ee4b91cfef198e2 extends Template
         <div class=\"form-group\">
             ";
         // line 18
-        yield $this->env->getRuntime('Symfony\Component\Form\FormRenderer')->searchAndRenderBlock(CoreExtension::getAttribute($this->env, $this->source, (isset($context["form"]) || array_key_exists("form", $context) ? $context["form"] : (function () { throw new RuntimeError('Variable "form" does not exist.', 18, $this->source); })()), "title", [], "any", false, false, false, 18), 'label');
+        yield $this->env->getRuntime('Symfony\Component\Form\FormRenderer')->searchAndRenderBlock(CoreExtension::getAttribute($this->env, $this->source, (isset($context["form"]) || array_key_exists("form", $context) ? $context["form"] : (function () { throw new RuntimeError('Variable "form" does not exist.', 18, $this->source); })()), "titre", [], "any", false, false, false, 18), 'label');
         yield "
             ";
         // line 19
-        yield $this->env->getRuntime('Symfony\Component\Form\FormRenderer')->searchAndRenderBlock(CoreExtension::getAttribute($this->env, $this->source, (isset($context["form"]) || array_key_exists("form", $context) ? $context["form"] : (function () { throw new RuntimeError('Variable "form" does not exist.', 19, $this->source); })()), "title", [], "any", false, false, false, 19), 'widget', ["attr" => ["class" => "form-control", "placeholder" => "Nom de l'exercice"]]);
+        yield $this->env->getRuntime('Symfony\Component\Form\FormRenderer')->searchAndRenderBlock(CoreExtension::getAttribute($this->env, $this->source, (isset($context["form"]) || array_key_exists("form", $context) ? $context["form"] : (function () { throw new RuntimeError('Variable "form" does not exist.', 19, $this->source); })()), "titre", [], "any", false, false, false, 19), 'widget', ["attr" => ["class" => "form-control", "placeholder" => "Nom de l'exercice"]]);
         yield "
             ";
         // line 20
-        yield $this->env->getRuntime('Symfony\Component\Form\FormRenderer')->searchAndRenderBlock(CoreExtension::getAttribute($this->env, $this->source, (isset($context["form"]) || array_key_exists("form", $context) ? $context["form"] : (function () { throw new RuntimeError('Variable "form" does not exist.', 20, $this->source); })()), "title", [], "any", false, false, false, 20), 'errors');
+        yield $this->env->getRuntime('Symfony\Component\Form\FormRenderer')->searchAndRenderBlock(CoreExtension::getAttribute($this->env, $this->source, (isset($context["form"]) || array_key_exists("form", $context) ? $context["form"] : (function () { throw new RuntimeError('Variable "form" does not exist.', 20, $this->source); })()), "titre", [], "any", false, false, false, 20), 'errors');
         yield "
         </div>
         <div class=\"form-group\">
@@ -150,18 +150,18 @@ class __TwigTemplate_e64549470b4c52f70ee4b91cfef198e2 extends Template
         <div class=\"form-group\">
             ";
         // line 28
-        yield $this->env->getRuntime('Symfony\Component\Form\FormRenderer')->searchAndRenderBlock(CoreExtension::getAttribute($this->env, $this->source, (isset($context["form"]) || array_key_exists("form", $context) ? $context["form"] : (function () { throw new RuntimeError('Variable "form" does not exist.', 28, $this->source); })()), "instructions", [], "any", false, false, false, 28), 'label');
+        yield $this->env->getRuntime('Symfony\Component\Form\FormRenderer')->searchAndRenderBlock(CoreExtension::getAttribute($this->env, $this->source, (isset($context["form"]) || array_key_exists("form", $context) ? $context["form"] : (function () { throw new RuntimeError('Variable "form" does not exist.', 28, $this->source); })()), "instruction", [], "any", false, false, false, 28), 'label');
         yield "
             ";
         // line 29
-        yield $this->env->getRuntime('Symfony\Component\Form\FormRenderer')->searchAndRenderBlock(CoreExtension::getAttribute($this->env, $this->source, (isset($context["form"]) || array_key_exists("form", $context) ? $context["form"] : (function () { throw new RuntimeError('Variable "form" does not exist.', 29, $this->source); })()), "instructions", [], "any", false, false, false, 29), 'widget', ["attr" => ["class" => "form-control", "rows" => 8, "placeholder" => "Étape 1 : …
+        yield $this->env->getRuntime('Symfony\Component\Form\FormRenderer')->searchAndRenderBlock(CoreExtension::getAttribute($this->env, $this->source, (isset($context["form"]) || array_key_exists("form", $context) ? $context["form"] : (function () { throw new RuntimeError('Variable "form" does not exist.', 29, $this->source); })()), "instruction", [], "any", false, false, false, 29), 'widget', ["attr" => ["class" => "form-control", "rows" => 8, "placeholder" => "Étape 1 : …
 Étape 2 : …
 Étape 3 : …"]]);
         yield "
             <small style=\"color:var(--text-muted);font-size:.78rem;\">Une étape par ligne. Chaque ligne = une étape numérotée.</small>
             ";
         // line 31
-        yield $this->env->getRuntime('Symfony\Component\Form\FormRenderer')->searchAndRenderBlock(CoreExtension::getAttribute($this->env, $this->source, (isset($context["form"]) || array_key_exists("form", $context) ? $context["form"] : (function () { throw new RuntimeError('Variable "form" does not exist.', 31, $this->source); })()), "instructions", [], "any", false, false, false, 31), 'errors');
+        yield $this->env->getRuntime('Symfony\Component\Form\FormRenderer')->searchAndRenderBlock(CoreExtension::getAttribute($this->env, $this->source, (isset($context["form"]) || array_key_exists("form", $context) ? $context["form"] : (function () { throw new RuntimeError('Variable "form" does not exist.', 31, $this->source); })()), "instruction", [], "any", false, false, false, 31), 'errors');
         yield "
         </div>
         <div style=\"display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem;\">
@@ -182,29 +182,29 @@ class __TwigTemplate_e64549470b4c52f70ee4b91cfef198e2 extends Template
             <div class=\"form-group\">
                 ";
         // line 40
-        yield $this->env->getRuntime('Symfony\Component\Form\FormRenderer')->searchAndRenderBlock(CoreExtension::getAttribute($this->env, $this->source, (isset($context["form"]) || array_key_exists("form", $context) ? $context["form"] : (function () { throw new RuntimeError('Variable "form" does not exist.', 40, $this->source); })()), "durationMinutes", [], "any", false, false, false, 40), 'label');
+        yield $this->env->getRuntime('Symfony\Component\Form\FormRenderer')->searchAndRenderBlock(CoreExtension::getAttribute($this->env, $this->source, (isset($context["form"]) || array_key_exists("form", $context) ? $context["form"] : (function () { throw new RuntimeError('Variable "form" does not exist.', 40, $this->source); })()), "duree", [], "any", false, false, false, 40), 'label');
         yield "
                 ";
         // line 41
-        yield $this->env->getRuntime('Symfony\Component\Form\FormRenderer')->searchAndRenderBlock(CoreExtension::getAttribute($this->env, $this->source, (isset($context["form"]) || array_key_exists("form", $context) ? $context["form"] : (function () { throw new RuntimeError('Variable "form" does not exist.', 41, $this->source); })()), "durationMinutes", [], "any", false, false, false, 41), 'widget', ["attr" => ["class" => "form-control", "min" => 1]]);
+        yield $this->env->getRuntime('Symfony\Component\Form\FormRenderer')->searchAndRenderBlock(CoreExtension::getAttribute($this->env, $this->source, (isset($context["form"]) || array_key_exists("form", $context) ? $context["form"] : (function () { throw new RuntimeError('Variable "form" does not exist.', 41, $this->source); })()), "duree", [], "any", false, false, false, 41), 'widget', ["attr" => ["class" => "form-control", "min" => 1]]);
         yield "
                 ";
         // line 42
-        yield $this->env->getRuntime('Symfony\Component\Form\FormRenderer')->searchAndRenderBlock(CoreExtension::getAttribute($this->env, $this->source, (isset($context["form"]) || array_key_exists("form", $context) ? $context["form"] : (function () { throw new RuntimeError('Variable "form" does not exist.', 42, $this->source); })()), "durationMinutes", [], "any", false, false, false, 42), 'errors');
+        yield $this->env->getRuntime('Symfony\Component\Form\FormRenderer')->searchAndRenderBlock(CoreExtension::getAttribute($this->env, $this->source, (isset($context["form"]) || array_key_exists("form", $context) ? $context["form"] : (function () { throw new RuntimeError('Variable "form" does not exist.', 42, $this->source); })()), "duree", [], "any", false, false, false, 42), 'errors');
         yield "
             </div>
             <div class=\"form-group\">
                 ";
         // line 45
-        yield $this->env->getRuntime('Symfony\Component\Form\FormRenderer')->searchAndRenderBlock(CoreExtension::getAttribute($this->env, $this->source, (isset($context["form"]) || array_key_exists("form", $context) ? $context["form"] : (function () { throw new RuntimeError('Variable "form" does not exist.', 45, $this->source); })()), "difficulty", [], "any", false, false, false, 45), 'label');
+        yield $this->env->getRuntime('Symfony\Component\Form\FormRenderer')->searchAndRenderBlock(CoreExtension::getAttribute($this->env, $this->source, (isset($context["form"]) || array_key_exists("form", $context) ? $context["form"] : (function () { throw new RuntimeError('Variable "form" does not exist.', 45, $this->source); })()), "difficulte", [], "any", false, false, false, 45), 'label');
         yield "
                 ";
         // line 46
-        yield $this->env->getRuntime('Symfony\Component\Form\FormRenderer')->searchAndRenderBlock(CoreExtension::getAttribute($this->env, $this->source, (isset($context["form"]) || array_key_exists("form", $context) ? $context["form"] : (function () { throw new RuntimeError('Variable "form" does not exist.', 46, $this->source); })()), "difficulty", [], "any", false, false, false, 46), 'widget', ["attr" => ["class" => "form-control"]]);
+        yield $this->env->getRuntime('Symfony\Component\Form\FormRenderer')->searchAndRenderBlock(CoreExtension::getAttribute($this->env, $this->source, (isset($context["form"]) || array_key_exists("form", $context) ? $context["form"] : (function () { throw new RuntimeError('Variable "form" does not exist.', 46, $this->source); })()), "difficulte", [], "any", false, false, false, 46), 'widget', ["attr" => ["class" => "form-control"]]);
         yield "
                 ";
         // line 47
-        yield $this->env->getRuntime('Symfony\Component\Form\FormRenderer')->searchAndRenderBlock(CoreExtension::getAttribute($this->env, $this->source, (isset($context["form"]) || array_key_exists("form", $context) ? $context["form"] : (function () { throw new RuntimeError('Variable "form" does not exist.', 47, $this->source); })()), "difficulty", [], "any", false, false, false, 47), 'errors');
+        yield $this->env->getRuntime('Symfony\Component\Form\FormRenderer')->searchAndRenderBlock(CoreExtension::getAttribute($this->env, $this->source, (isset($context["form"]) || array_key_exists("form", $context) ? $context["form"] : (function () { throw new RuntimeError('Variable "form" does not exist.', 47, $this->source); })()), "difficulte", [], "any", false, false, false, 47), 'errors');
         yield "
             </div>
         </div>
@@ -284,7 +284,7 @@ class __TwigTemplate_e64549470b4c52f70ee4b91cfef198e2 extends Template
     public function getSourceContext(): Source
     {
         return new Source("{% extends 'base.html.twig' %}
-{% block title %}{{ isNew ? 'Nouvel exercice' : 'Modifier ' ~ exercise.title }} – Admin{% endblock %}
+{% block title %}{{ isNew ? 'Nouvel exercice' : 'Modifier ' ~ exercise.titre }} – Admin{% endblock %}
 
 {% block body %}
 <div style=\"max-width:720px;margin:0 auto;padding-top:1.5rem;\">
@@ -300,9 +300,9 @@ class __TwigTemplate_e64549470b4c52f70ee4b91cfef198e2 extends Template
     <div style=\"background:white;border-radius:var(--radius-lg);box-shadow:var(--shadow-sm);padding:1.5rem;margin-bottom:1.25rem;\" class=\"fade-in-up\">
         <h3 style=\"font-weight:800;color:var(--green-dark);font-size:1rem;margin-bottom:1.25rem;padding-bottom:.6rem;border-bottom:2px solid var(--border-color);\">📝 Informations</h3>
         <div class=\"form-group\">
-            {{ form_label(form.title) }}
-            {{ form_widget(form.title, {'attr': {'class': 'form-control', 'placeholder': 'Nom de l\\'exercice'}}) }}
-            {{ form_errors(form.title) }}
+            {{ form_label(form.titre) }}
+            {{ form_widget(form.titre, {'attr': {'class': 'form-control', 'placeholder': 'Nom de l\\'exercice'}}) }}
+            {{ form_errors(form.titre) }}
         </div>
         <div class=\"form-group\">
             {{ form_label(form.description) }}
@@ -310,10 +310,10 @@ class __TwigTemplate_e64549470b4c52f70ee4b91cfef198e2 extends Template
             {{ form_errors(form.description) }}
         </div>
         <div class=\"form-group\">
-            {{ form_label(form.instructions) }}
-            {{ form_widget(form.instructions, {'attr': {'class': 'form-control', 'rows': 8, 'placeholder': \"Étape 1 : …\\nÉtape 2 : …\\nÉtape 3 : …\"}}) }}
+            {{ form_label(form.instruction) }}
+            {{ form_widget(form.instruction, {'attr': {'class': 'form-control', 'rows': 8, 'placeholder': \"Étape 1 : …\\nÉtape 2 : …\\nÉtape 3 : …\"}}) }}
             <small style=\"color:var(--text-muted);font-size:.78rem;\">Une étape par ligne. Chaque ligne = une étape numérotée.</small>
-            {{ form_errors(form.instructions) }}
+            {{ form_errors(form.instruction) }}
         </div>
         <div style=\"display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem;\">
             <div class=\"form-group\">
@@ -322,14 +322,14 @@ class __TwigTemplate_e64549470b4c52f70ee4b91cfef198e2 extends Template
                 {{ form_errors(form.type) }}
             </div>
             <div class=\"form-group\">
-                {{ form_label(form.durationMinutes) }}
-                {{ form_widget(form.durationMinutes, {'attr': {'class': 'form-control', 'min': 1}}) }}
-                {{ form_errors(form.durationMinutes) }}
+                {{ form_label(form.duree) }}
+                {{ form_widget(form.duree, {'attr': {'class': 'form-control', 'min': 1}}) }}
+                {{ form_errors(form.duree) }}
             </div>
             <div class=\"form-group\">
-                {{ form_label(form.difficulty) }}
-                {{ form_widget(form.difficulty, {'attr': {'class': 'form-control'}}) }}
-                {{ form_errors(form.difficulty) }}
+                {{ form_label(form.difficulte) }}
+                {{ form_widget(form.difficulte, {'attr': {'class': 'form-control'}}) }}
+                {{ form_errors(form.difficulte) }}
             </div>
         </div>
         <div class=\"form-group\">

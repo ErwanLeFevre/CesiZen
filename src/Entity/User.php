@@ -75,8 +75,11 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 
     public function getRoles(): array
     {
-        // Compatibilité Symfony Security : retourne le libellé du rôle
-        return [$this->role?->getLibelle() ?? 'ROLE_USER'];
+        $roles = ['ROLE_USER'];
+        if ($this->role?->getLibelle()) {
+            $roles[] = $this->role->getLibelle();
+        }
+        return array_unique($roles);
     }
 
     public function eraseCredentials(): void {}

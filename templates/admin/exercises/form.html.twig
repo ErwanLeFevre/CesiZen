@@ -1,5 +1,5 @@
 {% extends 'base.html.twig' %}
-{% block title %}{{ isNew ? 'Nouvel exercice' : 'Modifier ' ~ exercise.title }} – Admin{% endblock %}
+{% block title %}{{ isNew ? 'Nouvel exercice' : 'Modifier ' ~ exercise.titre }} – Admin{% endblock %}
 
 {% block body %}
 <div style="max-width:720px;margin:0 auto;padding-top:1.5rem;">
@@ -15,9 +15,9 @@
     <div style="background:white;border-radius:var(--radius-lg);box-shadow:var(--shadow-sm);padding:1.5rem;margin-bottom:1.25rem;" class="fade-in-up">
         <h3 style="font-weight:800;color:var(--green-dark);font-size:1rem;margin-bottom:1.25rem;padding-bottom:.6rem;border-bottom:2px solid var(--border-color);">📝 Informations</h3>
         <div class="form-group">
-            {{ form_label(form.title) }}
-            {{ form_widget(form.title, {'attr': {'class': 'form-control', 'placeholder': 'Nom de l\'exercice'}}) }}
-            {{ form_errors(form.title) }}
+            {{ form_label(form.titre) }}
+            {{ form_widget(form.titre, {'attr': {'class': 'form-control', 'placeholder': 'Nom de l\'exercice'}}) }}
+            {{ form_errors(form.titre) }}
         </div>
         <div class="form-group">
             {{ form_label(form.description) }}
@@ -25,10 +25,10 @@
             {{ form_errors(form.description) }}
         </div>
         <div class="form-group">
-            {{ form_label(form.instructions) }}
-            {{ form_widget(form.instructions, {'attr': {'class': 'form-control', 'rows': 8, 'placeholder': "Étape 1 : …\nÉtape 2 : …\nÉtape 3 : …"}}) }}
+            {{ form_label(form.instruction) }}
+            {{ form_widget(form.instruction, {'attr': {'class': 'form-control', 'rows': 8, 'placeholder': "Étape 1 : …\nÉtape 2 : …\nÉtape 3 : …"}}) }}
             <small style="color:var(--text-muted);font-size:.78rem;">Une étape par ligne. Chaque ligne = une étape numérotée.</small>
-            {{ form_errors(form.instructions) }}
+            {{ form_errors(form.instruction) }}
         </div>
         <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem;">
             <div class="form-group">
@@ -37,14 +37,14 @@
                 {{ form_errors(form.type) }}
             </div>
             <div class="form-group">
-                {{ form_label(form.durationMinutes) }}
-                {{ form_widget(form.durationMinutes, {'attr': {'class': 'form-control', 'min': 1}}) }}
-                {{ form_errors(form.durationMinutes) }}
+                {{ form_label(form.duree) }}
+                {{ form_widget(form.duree, {'attr': {'class': 'form-control', 'min': 1}}) }}
+                {{ form_errors(form.duree) }}
             </div>
             <div class="form-group">
-                {{ form_label(form.difficulty) }}
-                {{ form_widget(form.difficulty, {'attr': {'class': 'form-control'}}) }}
-                {{ form_errors(form.difficulty) }}
+                {{ form_label(form.difficulte) }}
+                {{ form_widget(form.difficulte, {'attr': {'class': 'form-control'}}) }}
+                {{ form_errors(form.difficulte) }}
             </div>
         </div>
         <div class="form-group">

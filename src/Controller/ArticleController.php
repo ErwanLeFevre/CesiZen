@@ -3,8 +3,12 @@
 namespace App\Controller;
 
 use App\Entity\Article;
+use App\Entity\ArticlesFavoris;
+use App\Entity\Favoris;
 use App\Repository\ArticleRepository;
+use App\Repository\ArticlesFavorisRepository;
 use App\Repository\CategoryRepository;
+use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -47,20 +51,43 @@ $category = $categoryId ? $categoryRepository->find($categoryId) : null;
     }
 
     #[Route('/{slug}/favori', name: 'app_article_toggle_favorite', methods: ['POST'])]
-    public function toggleFavorite(Article $article): Response
-    {
+    public function toggleFavorite(
+        Article $article,
+        ArticlesFavorisRepository $articlesFavorisRepo,
+        EntityManagerInterface $em,
+    ): Response {
         $this->denyAccessUnlessGranted('ROLE_USER');
 
         $user = $this->getUser();
-        if ($user->getFavoriteArticles()->contains($article)) {
-            $user->removeFavoriteArticle($article);
-            $message = 'Article retiré de vos favoris.';
+
+        // Cherche un favori article existant pour cet utilisateur + article
+        $existing = $articlesFavorisRepo->createQueryBuilder('af')
+            ->join('af.favoris', 'f')
+            ->where('f.user = :user')
+            ->andWhere('af.article = :article')
+            ->setParameter('user', $user)
+            ->setParameter('article', $article)
+            ->getQuery()
+            ->getOneOrNullResult();
+
+        if ($existing) {
+            $em->remove($existing->getFavoris());
+            $em->flush();
+            $this->addFlash('success', 'Article retiré de vos favoris.');
         } else {
-            $user->addFavoriteArticle($article);
-            $message = 'Article ajouté à vos favoris !';
+            $favoris = new Favoris('article');
+            $favoris->setUser($user);
+
+            $af = new ArticlesFavoris();
+            $af->setFavoris($favoris);
+            $af->setArticle($article);
+
+            $em->persist($favoris);
+            $em->persist($af);
+            $em->flush();
+            $this->addFlash('success', 'Article ajouté à vos favoris !');
         }
 
-        $this->addFlash('success', $message);
         return $this->redirectToRoute('app_article_show', ['slug' => $article->getSlug()]);
     }
 }

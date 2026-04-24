@@ -217,3 +217,8 @@ fcbad7,::1,GET,http://localhost/cesizen/public/articles/comprendre-le-stress-chr
 658af1,::1,GET,http://localhost/cesizen/public/,1777032951,,200,request
 c14d69,::1,GET,http://localhost/cesizen/public/exercices/salutation-au-soleil,1777032959,,200,request
 599942,::1,GET,http://localhost/cesizen/public/,1777032969,,200,request
+e57707,::1,GET,http://localhost/cesizen/public/,1777034333,,200,request
+c008c9,::1,GET,http://localhost/cesizen/public/connexion,1777034335,,200,request
+908ff6,::1,POST,http://localhost/cesizen/public/connexion,1777034348,,302,request
+ec1402,::1,GET,http://localhost/cesizen/public/,1777034349,,200,request
+ef7619,::1,GET,http://localhost/cesizen/public/admin,1777034352,,200,request

@@ -1,0 +1,94 @@
+## ─────────────────────────────────────────────
+## Environnement de DÉVELOPPEMENT local
+## Usage : docker compose up -d
+## ─────────────────────────────────────────────
+services:
+
+  # Application PHP-FPM
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: production
+    container_name: cesizen_app
+    restart: unless-stopped
+    volumes:
+      - .:/var/www/cesizen:delegated        # Hot-reload du code source
+      - ./var:/var/www/cesizen/var          # Cache et logs partagés
+    environment:
+      APP_ENV: dev
+      APP_SECRET: ${APP_SECRET:-dev_secret_change_me_32_chars_ok}
+      DATABASE_URL: postgresql://${DB_USER:-cesizen}:${DB_PASSWORD:-cesizen_dev}@db:5432/${DB_NAME:-cesizen_dev}?serverVersion=15&charset=utf8
+      MAILER_DSN: smtp://mailhog:1025
+    networks:
+      - cesizen_net
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # Serveur web Nginx
+  nginx:
+    image: nginx:1.25-alpine
+    container_name: cesizen_nginx
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    volumes:
+      - .:/var/www/cesizen:ro
+      - ./.docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    networks:
+      - cesizen_net
+    depends_on:
+      - app
+
+  # Base de données PostgreSQL
+  db:
+    image: postgres:15-alpine
+    container_name: cesizen_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_NAME:-cesizen_dev}
+      POSTGRES_USER: ${DB_USER:-cesizen}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-cesizen_dev}
+    ports:
+      - "5433:5432"   # Port 5433 pour éviter les conflits avec PostgreSQL local
+    volumes:
+      - cesizen_db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-cesizen} -d ${DB_NAME:-cesizen_dev}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - cesizen_net
+
+  # Adminer - Interface d'administration BDD
+  adminer:
+    image: adminer:4
+    container_name: cesizen_adminer
+    restart: unless-stopped
+    ports:
+      - "8081:8080"
+    networks:
+      - cesizen_net
+    depends_on:
+      - db
+
+  # MailHog - Capture des emails en dev
+  mailhog:
+    image: mailhog/mailhog:v1.0.1
+    container_name: cesizen_mailhog
+    restart: unless-stopped
+    ports:
+      - "1025:1025"   # SMTP
+      - "8025:8025"   # Interface web
+    networks:
+      - cesizen_net
+
+volumes:
+  cesizen_db_data:
+    driver: local
+
+networks:
+  cesizen_net:
+    driver: bridge

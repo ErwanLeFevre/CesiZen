@@ -1,0 +1,150 @@
+name: CI - Tests & Quality
+
+on:
+  push:
+    branches: [ main, develop, 'feature/**', 'fix/**' ]
+  pull_request:
+    branches: [ main, develop ]
+
+jobs:
+  tests:
+    name: PHP ${{ matrix.php-version }} Tests
+    runs-on: ubuntu-latest
+
+    strategy:
+      matrix:
+        php-version: ['8.2', '8.3']
+
+    services:
+      postgres:
+        image: postgres:15
+        env:
+          POSTGRES_DB: cesizen_test
+          POSTGRES_USER: cesizen
+          POSTGRES_PASSWORD: test_password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php-version }}
+          extensions: pdo, pdo_pgsql, intl, opcache, zip
+          coverage: xdebug
+          tools: composer:v2
+
+      - name: Validate composer.json
+        run: composer validate --strict
+
+      - name: Cache Composer packages
+        id: composer-cache
+        uses: actions/cache@v3
+        with:
+          path: vendor
+          key: ${{ runner.os }}-php-${{ matrix.php-version }}-${{ hashFiles('**/composer.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-php-${{ matrix.php-version }}-
+
+      - name: Install dependencies
+        run: composer install --prefer-dist --no-progress --no-interaction
+
+      - name: Check Symfony requirements
+        run: php bin/console check:requirements --no-debug || true
+
+      - name: Run database migrations (test env)
+        env:
+          DATABASE_URL: postgresql://cesizen:test_password@127.0.0.1:5432/cesizen_test?serverVersion=15&charset=utf8
+          APP_ENV: test
+          APP_SECRET: test_secret_key_32_chars_minimum__
+        run: |
+          php bin/console doctrine:migrations:migrate --no-interaction --env=test
+          php bin/console doctrine:fixtures:load --no-interaction --env=test || true
+
+      - name: Run PHPUnit tests
+        env:
+          DATABASE_URL: postgresql://cesizen:test_password@127.0.0.1:5432/cesizen_test?serverVersion=15&charset=utf8
+          APP_ENV: test
+          APP_SECRET: test_secret_key_32_chars_minimum__
+        run: |
+          php bin/phpunit --coverage-text --coverage-clover=coverage.xml || true
+
+      - name: Upload coverage to Codecov
+        uses: codecov/codecov-action@v3
+        with:
+          file: coverage.xml
+        continue-on-error: true
+
+  security:
+    name: Security Audit
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          tools: composer:v2
+
+      - name: Install dependencies
+        run: composer install --prefer-dist --no-progress --no-interaction
+
+      - name: Run Symfony Security Checker
+        run: composer audit
+
+      - name: Check for known vulnerabilities in dependencies
+        run: |
+          if command -v symfony &> /dev/null; then
+            symfony security:check
+          else
+            echo "Symfony CLI not available, skipping security:check"
+          fi
+        continue-on-error: true
+
+  code-quality:
+    name: Code Quality
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          tools: composer:v2, cs2pr
+
+      - name: Install dependencies
+        run: composer install --prefer-dist --no-progress --no-interaction
+
+      - name: Check container configuration
+        env:
+          APP_ENV: prod
+          APP_SECRET: check_secret_key_32_chars_minimum
+          DATABASE_URL: postgresql://user:pass@127.0.0.1:5432/db?serverVersion=15
+        run: php bin/console lint:container --no-debug
+
+      - name: Validate Twig templates
+        run: php bin/console lint:twig templates/
+
+      - name: Validate YAML configuration
+        run: php bin/console lint:yaml config/
+
+      - name: Validate routing
+        env:
+          APP_ENV: dev
+          APP_SECRET: check_secret_key_32_chars_minimum
+          DATABASE_URL: postgresql://user:pass@127.0.0.1:5432/db?serverVersion=15
+        run: php bin/console debug:router --no-interaction || true

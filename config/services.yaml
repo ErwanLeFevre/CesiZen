@@ -1,9 +1,12 @@
 parameters:
+    app.env: '%env(APP_ENV)%'
 
 services:
     _defaults:
         autowire: true
         autoconfigure: true
+        bind:
+            string $appEnv: '%env(APP_ENV)%'
 
     App\:
         resource: '../src/'

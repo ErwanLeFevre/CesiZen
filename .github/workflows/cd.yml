@@ -1,0 +1,215 @@
+name: CD - Déploiement
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ 'v*.*.*' ]
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: 'Environnement cible'
+        required: true
+        default: 'staging'
+        type: choice
+        options:
+          - staging
+          - production
+
+env:
+  PHP_VERSION: '8.2'
+
+jobs:
+  # ─────────────────────────────────────────────
+  # 1. BUILD & VALIDATE
+  # ─────────────────────────────────────────────
+  build:
+    name: Build production assets
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ env.PHP_VERSION }}
+          extensions: pdo, pdo_pgsql, intl, opcache
+          tools: composer:v2
+
+      - name: Install Composer dependencies (production)
+        run: composer install --no-dev --optimize-autoloader --no-interaction
+
+      - name: Clear & warm Symfony cache (prod)
+        env:
+          APP_ENV: prod
+          APP_SECRET: ${{ secrets.APP_SECRET }}
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: |
+          php bin/console cache:clear --env=prod --no-debug
+          php bin/console cache:warmup --env=prod --no-debug
+
+      - name: Create deployment archive
+        run: |
+          tar --exclude='.git' \
+              --exclude='var/cache/dev' \
+              --exclude='var/log' \
+              --exclude='tests' \
+              --exclude='.github' \
+              -czf cesizen-${{ github.sha }}.tar.gz .
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: cesizen-build-${{ github.sha }}
+          path: cesizen-${{ github.sha }}.tar.gz
+          retention-days: 7
+
+  # ─────────────────────────────────────────────
+  # 2. STAGING DEPLOYMENT (branche main)
+  # ─────────────────────────────────────────────
+  deploy-staging:
+    name: Déploiement Staging
+    runs-on: ubuntu-latest
+    needs: build
+    environment:
+      name: staging
+      url: https://staging.cesizen.fr
+    if: github.ref == 'refs/heads/main'
+
+    steps:
+      - name: Download build artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: cesizen-build-${{ github.sha }}
+
+      - name: Deploy to staging server via SSH
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.STAGING_HOST }}
+          username: ${{ secrets.STAGING_USER }}
+          key: ${{ secrets.STAGING_SSH_KEY }}
+          port: ${{ secrets.STAGING_PORT || 22 }}
+          script: |
+            set -e
+            DEPLOY_DIR="/var/www/cesizen-staging"
+            RELEASE_DIR="$DEPLOY_DIR/releases/$(date +%Y%m%d_%H%M%S)"
+            SHARED_DIR="$DEPLOY_DIR/shared"
+
+            echo "==> Création du répertoire de release"
+            mkdir -p "$RELEASE_DIR"
+            mkdir -p "$SHARED_DIR/var/log"
+            mkdir -p "$SHARED_DIR/public/uploads"
+
+            echo "==> Extraction de l'archive"
+            tar -xzf /tmp/cesizen-${{ github.sha }}.tar.gz -C "$RELEASE_DIR"
+
+            echo "==> Lien vers les fichiers partagés"
+            ln -sfn "$SHARED_DIR/.env.local" "$RELEASE_DIR/.env.local"
+            ln -sfn "$SHARED_DIR/var/log" "$RELEASE_DIR/var/log"
+            ln -sfn "$SHARED_DIR/public/uploads" "$RELEASE_DIR/public/uploads"
+
+            echo "==> Migrations base de données"
+            cd "$RELEASE_DIR"
+            php bin/console doctrine:migrations:migrate --no-interaction --env=prod
+
+            echo "==> Activation de la nouvelle release"
+            ln -sfn "$RELEASE_DIR" "$DEPLOY_DIR/current"
+
+            echo "==> Rechargement PHP-FPM"
+            sudo systemctl reload php8.2-fpm || true
+
+            echo "==> Nettoyage des anciennes releases (garder 5)"
+            ls -dt "$DEPLOY_DIR/releases"/*/ | tail -n +6 | xargs rm -rf || true
+
+            echo "✅ Déploiement staging terminé"
+
+      - name: Send deployment notification
+        if: always()
+        uses: 8398a7/action-slack@v3
+        with:
+          status: ${{ job.status }}
+          text: "Déploiement STAGING CESIZen — commit ${{ github.sha }} — ${{ job.status }}"
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+        continue-on-error: true
+
+  # ─────────────────────────────────────────────
+  # 3. PRODUCTION DEPLOYMENT (tag v*.*.*)
+  # ─────────────────────────────────────────────
+  deploy-production:
+    name: Déploiement Production
+    runs-on: ubuntu-latest
+    needs: build
+    environment:
+      name: production
+      url: https://cesizen.fr
+    if: startsWith(github.ref, 'refs/tags/v')
+
+    steps:
+      - name: Download build artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: cesizen-build-${{ github.sha }}
+
+      - name: Deploy to production server via SSH
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.PROD_HOST }}
+          username: ${{ secrets.PROD_USER }}
+          key: ${{ secrets.PROD_SSH_KEY }}
+          port: ${{ secrets.PROD_PORT || 22 }}
+          script: |
+            set -e
+            DEPLOY_DIR="/var/www/cesizen"
+            RELEASE_DIR="$DEPLOY_DIR/releases/$(date +%Y%m%d_%H%M%S)"
+            SHARED_DIR="$DEPLOY_DIR/shared"
+
+            echo "==> Création du répertoire de release"
+            mkdir -p "$RELEASE_DIR"
+            mkdir -p "$SHARED_DIR/var/log"
+            mkdir -p "$SHARED_DIR/public/uploads"
+
+            echo "==> Extraction de l'archive"
+            tar -xzf /tmp/cesizen-${{ github.sha }}.tar.gz -C "$RELEASE_DIR"
+
+            echo "==> Lien vers les fichiers partagés"
+            ln -sfn "$SHARED_DIR/.env.local" "$RELEASE_DIR/.env.local"
+            ln -sfn "$SHARED_DIR/var/log" "$RELEASE_DIR/var/log"
+            ln -sfn "$SHARED_DIR/public/uploads" "$RELEASE_DIR/public/uploads"
+
+            echo "==> Mise en maintenance"
+            touch "$DEPLOY_DIR/current/public/maintenance.html" || true
+
+            echo "==> Migrations base de données"
+            cd "$RELEASE_DIR"
+            php bin/console doctrine:migrations:migrate --no-interaction --env=prod
+
+            echo "==> Activation de la nouvelle release"
+            ln -sfn "$RELEASE_DIR" "$DEPLOY_DIR/current"
+
+            echo "==> Sortie de maintenance"
+            rm -f "$DEPLOY_DIR/current/public/maintenance.html"
+
+            echo "==> Rechargement PHP-FPM et vidage cache OPcache"
+            sudo systemctl reload php8.2-fpm
+
+            echo "✅ Déploiement production terminé — version ${{ github.ref_name }}"
+
+      - name: Create GitHub Release notes
+        uses: softprops/action-gh-release@v1
+        if: startsWith(github.ref, 'refs/tags/')
+        with:
+          generate_release_notes: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Send deployment notification
+        if: always()
+        uses: 8398a7/action-slack@v3
+        with:
+          status: ${{ job.status }}
+          text: "🚀 Déploiement PRODUCTION CESIZen — version ${{ github.ref_name }} — ${{ job.status }}"
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+        continue-on-error: true

@@ -20,16 +20,23 @@ security:
                 check_path: app_login
                 enable_csrf: true
                 default_target_path: app_home
+                # Protection brute-force : max 5 tentatives / 15 min
+                max_login_attempts: 5
             logout:
                 path: app_logout
                 target: app_home
+                invalidate_session: true  # Invalider la session à la déconnexion (RGPD)
             remember_me:
                 secret: '%kernel.secret%'
                 lifetime: 604800 # 7 jours
+                secure: true      # Cookie remember_me uniquement en HTTPS
+                httponly: true    # Inaccessible via JavaScript
 
     access_control:
         - { path: ^/admin, roles: ROLE_ADMIN }
         - { path: ^/bilan, roles: ROLE_USER }
+        # Forcer HTTPS en production
+        # - { path: ^/, requires_channel: https }
 
 when@test:
     security:

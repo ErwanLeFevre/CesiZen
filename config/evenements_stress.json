@@ -53,5 +53,10 @@
         "libelle": "Anxiété quotidienne",
         "points": 12,
         "description": "Sentiment d'inquiétude permanent"
+    },
+    "12": {
+        "libelle": "probleme de santé",
+        "points": 20,
+        "description": "maladie"
     }
 }

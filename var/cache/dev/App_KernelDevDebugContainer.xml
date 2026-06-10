@@ -482,7 +482,7 @@
     </service>
     <service id="argument_resolver.service" class="Symfony\Component\HttpKernel\Controller\ArgumentResolver\ServiceValueResolver">
       <tag name="Symfony\Component\HttpKernel\Controller\ArgumentResolver\ServiceValueResolver" priority="-50">controller.argument_value_resolver</tag>
-      <argument type="service" id=".service_locator.n5h4mNF"/>
+      <argument type="service" id=".service_locator.1si.zFK"/>
     </service>
     <service id="argument_resolver.default" class="Symfony\Component\HttpKernel\Controller\ArgumentResolver\DefaultValueResolver">
       <tag name="Symfony\Component\HttpKernel\Controller\ArgumentResolver\DefaultValueResolver" priority="-100">controller.argument_value_resolver</tag>
@@ -1923,7 +1923,7 @@
     </service>
     <service id="argument_resolver.not_tagged_controller" class="Symfony\Component\HttpKernel\Controller\ArgumentResolver\NotTaggedControllerValueResolver">
       <tag name="controller.argument_value_resolver" priority="-200"/>
-      <argument type="service" id=".service_locator.n5h4mNF"/>
+      <argument type="service" id=".service_locator.1si.zFK"/>
     </service>
     <service id="routing.resolver" class="Symfony\Component\Config\Loader\LoaderResolver">
       <call method="addLoader">
@@ -6135,19 +6135,18 @@
       <argument type="service" id="service_container"/>
       <factory service=".service_locator.WNKzgiP" method="withContext"/>
     </service>
-    <service id=".service_locator.Eqqwiv2" class="Symfony\Component\DependencyInjection\ServiceLocator">
+    <service id=".service_locator.k0nD5Jl" class="Symfony\Component\DependencyInjection\ServiceLocator">
       <tag name="container.service_locator"/>
       <argument type="collection">
-        <argument key="article" type="service_closure" id=".errored..service_locator.Eqqwiv2.App\Entity\Article"/>
-        <argument key="articlesFavorisRepo" type="service_closure" id="App\Repository\ArticlesFavorisRepository"/>
-        <argument key="em" type="service_closure" id="doctrine.orm.default_entity_manager"/>
+        <argument key="article" type="service_closure" id=".errored..service_locator.k0nD5Jl.App\Entity\Article"/>
+        <argument key="favorisService" type="service_closure" id="App\Service\FavorisService"/>
       </argument>
     </service>
-    <service id=".service_locator.Eqqwiv2.App\Controller\ArticleController::toggleFavorite()" class="Symfony\Component\DependencyInjection\ServiceLocator">
+    <service id=".service_locator.k0nD5Jl.App\Controller\ArticleController::toggleFavorite()" class="Symfony\Component\DependencyInjection\ServiceLocator">
       <tag name="container.service_locator_context" id="App\Controller\ArticleController::toggleFavorite()"/>
       <argument>App\Controller\ArticleController::toggleFavorite()</argument>
       <argument type="service" id="service_container"/>
-      <factory service=".service_locator.Eqqwiv2" method="withContext"/>
+      <factory service=".service_locator.k0nD5Jl" method="withContext"/>
     </service>
     <service id=".service_locator.VfzuFef" class="Symfony\Component\DependencyInjection\ServiceLocator">
       <tag name="container.service_locator"/>
@@ -6244,7 +6243,7 @@
       <argument type="service" id="service_container"/>
       <factory service=".service_locator.wAmCfR9" method="withContext"/>
     </service>
-    <service id=".service_locator.n5h4mNF" class="Symfony\Component\DependencyInjection\ServiceLocator">
+    <service id=".service_locator.1si.zFK" class="Symfony\Component\DependencyInjection\ServiceLocator">
       <tag name="container.service_locator"/>
       <argument type="collection">
         <argument key="kernel::registerContainerConfiguration" type="service_closure" id=".service_locator.1vYpZ1B.kernel::registerContainerConfiguration()"/>
@@ -6277,7 +6276,7 @@
         <argument key="App\Controller\AdminController::deleteResultat" type="service_closure" id=".service_locator.NDrD7me.App\Controller\AdminController::deleteResultat()"/>
         <argument key="App\Controller\ArticleController::index" type="service_closure" id=".service_locator.bYflxq1.App\Controller\ArticleController::index()"/>
         <argument key="App\Controller\ArticleController::show" type="service_closure" id=".service_locator.WNKzgiP.App\Controller\ArticleController::show()"/>
-        <argument key="App\Controller\ArticleController::toggleFavorite" type="service_closure" id=".service_locator.Eqqwiv2.App\Controller\ArticleController::toggleFavorite()"/>
+        <argument key="App\Controller\ArticleController::toggleFavorite" type="service_closure" id=".service_locator.k0nD5Jl.App\Controller\ArticleController::toggleFavorite()"/>
         <argument key="App\Controller\BilanController::index" type="service_closure" id=".service_locator.VfzuFef.App\Controller\BilanController::index()"/>
         <argument key="App\Controller\BilanController::questionnaire" type="service_closure" id=".service_locator.N_SpKzx.App\Controller\BilanController::questionnaire()"/>
         <argument key="App\Controller\BilanController::result" type="service_closure" id=".service_locator.VfzuFef.App\Controller\BilanController::result()"/>
@@ -6314,7 +6313,7 @@
         <argument key="App\Controller\AdminController:deleteResultat" type="service_closure" id=".service_locator.NDrD7me.App\Controller\AdminController::deleteResultat()"/>
         <argument key="App\Controller\ArticleController:index" type="service_closure" id=".service_locator.bYflxq1.App\Controller\ArticleController::index()"/>
         <argument key="App\Controller\ArticleController:show" type="service_closure" id=".service_locator.WNKzgiP.App\Controller\ArticleController::show()"/>
-        <argument key="App\Controller\ArticleController:toggleFavorite" type="service_closure" id=".service_locator.Eqqwiv2.App\Controller\ArticleController::toggleFavorite()"/>
+        <argument key="App\Controller\ArticleController:toggleFavorite" type="service_closure" id=".service_locator.k0nD5Jl.App\Controller\ArticleController::toggleFavorite()"/>
         <argument key="App\Controller\BilanController:index" type="service_closure" id=".service_locator.VfzuFef.App\Controller\BilanController::index()"/>
         <argument key="App\Controller\BilanController:questionnaire" type="service_closure" id=".service_locator.N_SpKzx.App\Controller\BilanController::questionnaire()"/>
         <argument key="App\Controller\BilanController:result" type="service_closure" id=".service_locator.VfzuFef.App\Controller\BilanController::result()"/>
@@ -6798,8 +6797,8 @@
     <service id=".errored..service_locator.WNKzgiP.App\Entity\Article" class="App\Entity\Article">
       <tag name="container.error" message="Cannot autowire service &quot;.service_locator.WNKzgiP&quot;: it needs an instance of &quot;App\Entity\Article&quot; but this type has been excluded in &quot;config/services.yaml&quot;."/>
     </service>
-    <service id=".errored..service_locator.Eqqwiv2.App\Entity\Article" class="App\Entity\Article">
-      <tag name="container.error" message="Cannot autowire service &quot;.service_locator.Eqqwiv2&quot;: it needs an instance of &quot;App\Entity\Article&quot; but this type has been excluded in &quot;config/services.yaml&quot;."/>
+    <service id=".errored..service_locator.k0nD5Jl.App\Entity\Article" class="App\Entity\Article">
+      <tag name="container.error" message="Cannot autowire service &quot;.service_locator.k0nD5Jl&quot;: it needs an instance of &quot;App\Entity\Article&quot; but this type has been excluded in &quot;config/services.yaml&quot;."/>
     </service>
     <service id=".errored..service_locator.KW4xN6x.App\Entity\Exercise" class="App\Entity\Exercise">
       <tag name="container.error" message="Cannot autowire service &quot;.service_locator.KW4xN6x&quot;: it needs an instance of &quot;App\Entity\Exercise&quot; but this type has been excluded in &quot;config/services.yaml&quot;."/>
@@ -7710,7 +7709,7 @@
     <service id="doctrine.migrations.metadata_storage" alias="doctrine.migrations.storage.table_storage"/>
     <service id="container.env_var_processors_locator" alias=".service_locator.ryAvHi4" public="true"/>
     <service id="twig.loader.filesystem" alias="twig.loader.native_filesystem"/>
-    <service id="argument_resolver.controller_locator" alias=".service_locator.n5h4mNF"/>
+    <service id="argument_resolver.controller_locator" alias=".service_locator.1si.zFK"/>
     <service id="twig.loader" alias="twig.loader.native_filesystem"/>
     <service id="doctrine.id_generator_locator" alias=".service_locator.W55Po6X"/>
     <service id="Psr\Log\LoggerInterface" alias="logger"/>
@@ -7744,7 +7743,7 @@
     <service id=".service_locator.uaAkC1a" alias=".service_locator.NDrD7me"/>
     <service id=".service_locator..YxPN.j" alias=".service_locator.bYflxq1"/>
     <service id=".service_locator.UDOUI3p" alias=".service_locator.WNKzgiP"/>
-    <service id=".service_locator.TNko2dw" alias=".service_locator.Eqqwiv2"/>
+    <service id=".service_locator.Q83tnGA" alias=".service_locator.k0nD5Jl"/>
     <service id=".service_locator.eoi5.e." alias=".service_locator.VfzuFef"/>
     <service id=".service_locator.XyNowIC" alias=".service_locator.N_SpKzx"/>
     <service id=".service_locator.gfgGrrx" alias=".service_locator.FOpKGMg"/>

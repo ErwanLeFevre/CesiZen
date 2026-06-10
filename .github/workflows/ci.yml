@@ -78,7 +78,7 @@ jobs:
           php bin/phpunit --coverage-text --coverage-clover=coverage.xml || true
 
       - name: Upload coverage to Codecov
-        uses: codecov/codecov-action@v3
+        uses: codecov/codecov-action@v7
         with:
           file: coverage.xml
         continue-on-error: true

@@ -59,7 +59,7 @@ jobs:
               -czf cesizen-${{ github.sha }}.tar.gz .
 
       - name: Upload build artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: cesizen-build-${{ github.sha }}
           path: cesizen-${{ github.sha }}.tar.gz
